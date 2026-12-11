@@ -1,0 +1,86 @@
+[
+ {
+  "id": "TC-01",
+  "name": "Create a valid expense (POST)",
+  "ok": true,
+  "detail": "201 Created, tags=[\"test\",\"office\"]"
+ },
+ {
+  "id": "TC-02",
+  "name": "Reject short title and zero amount",
+  "ok": true,
+  "detail": "400 Title must be at least 2 characters; Amount must be greater than 0"
+ },
+ {
+  "id": "TC-03",
+  "name": "Reject a category outside the enum",
+  "ok": true,
+  "detail": "400 Gold is not a valid category"
+ },
+ {
+  "id": "TC-04",
+  "name": "Read one expense by _id (findOne)",
+  "ok": true,
+  "detail": "200 db.expenses.findOne({ _id: ObjectId(\"6afc63a84..."
+ },
+ {
+  "id": "TC-05",
+  "name": "Malformed _id gives a clean error",
+  "ok": true,
+  "detail": "400 Invalid expense id"
+ },
+ {
+  "id": "TC-06",
+  "name": "Unknown but valid _id",
+  "ok": true,
+  "detail": "404 Expense 6afab68cfa7b34ce18acf000 not found"
+ },
+ {
+  "id": "TC-07",
+  "name": "Update the amount (PUT, $set)",
+  "ok": true,
+  "detail": "200 amount=240"
+ },
+ {
+  "id": "TC-08",
+  "name": "Update is validated (runValidators)",
+  "ok": true,
+  "detail": "400 Amount must be greater than 0"
+ },
+ {
+  "id": "TC-09",
+  "name": "Case-insensitive search ($regex, $or)",
+  "ok": true,
+  "detail": "3 matches, all contain \"lunch\""
+ },
+ {
+  "id": "TC-10",
+  "name": "Category + date range filter ($gte/$lte)",
+  "ok": true,
+  "detail": "2 Bills rows from Sep to Nov"
+ },
+ {
+  "id": "TC-11",
+  "name": "Pagination and sort (skip, limit)",
+  "ok": true,
+  "detail": "page 2 of 5, 5 rows, amounts descending"
+ },
+ {
+  "id": "TC-12",
+  "name": "Summary aggregation counts the new row",
+  "ok": true,
+  "detail": "count 21 -> 22, total=18516"
+ },
+ {
+  "id": "TC-13",
+  "name": "Delete the expense (deleteOne)",
+  "ok": true,
+  "detail": "200 count back to 21"
+ },
+ {
+  "id": "TC-14",
+  "name": "Unknown API route",
+  "ok": true,
+  "detail": "404 Route GET /api/nothing-here not found"
+ }
+]

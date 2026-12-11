@@ -1,0 +1,3769 @@
+{
+ "tutorials": [
+  {
+   "num": 1,
+   "sections": [
+    {
+     "heading": "Creating and dropping databases (DDL)",
+     "note": "",
+     "blocks": [
+      {
+       "width": "half",
+       "caption": "Create a test database and list all databases",
+       "db": "-",
+       "sql": [
+        "CREATE DATABASE hr_test;",
+        "SHOW DATABASES;"
+       ],
+       "statements": [
+        "CREATE DATABASE hr_test;",
+        "SHOW DATABASES;"
+       ],
+       "results": [
+        {
+         "stmt": "CREATE DATABASE hr_test;",
+         "out": "Query OK, 1 row affected (0.01 sec)"
+        },
+        {
+         "stmt": "SHOW DATABASES;",
+         "out": "+--------------------+\n| Database           |\n+--------------------+\n| hr_test            |\n| information_schema |\n| mysql              |\n| performance_schema |\n| sys                |\n+--------------------+\n5 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Drop the test database, then create and select company_hr",
+       "db": "-",
+       "sql": [
+        "DROP DATABASE hr_test;",
+        "CREATE DATABASE company_hr;",
+        "USE company_hr;"
+       ],
+       "statements": [
+        "DROP DATABASE hr_test;",
+        "CREATE DATABASE company_hr;",
+        "USE company_hr;"
+       ],
+       "results": [
+        {
+         "stmt": "DROP DATABASE hr_test;",
+         "out": "Query OK, 0 rows affected (0.01 sec)"
+        },
+        {
+         "stmt": "CREATE DATABASE company_hr;",
+         "out": "Query OK, 1 row affected (0.01 sec)"
+        },
+        {
+         "stmt": "USE company_hr;",
+         "out": "Database changed"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Data and data types",
+     "note": "",
+     "blocks": [
+      {
+       "width": "full",
+       "caption": "Literal values of the common SQL data types",
+       "db": "company_hr",
+       "sql": [
+        "SELECT 101 AS int_value, 'Hello SQL' AS string_value,",
+        "       55000.75 AS decimal_value, CURDATE() AS date_value,",
+        "       TRUE AS boolean_value;"
+       ],
+       "statements": [
+        "SELECT 101 AS int_value, 'Hello SQL' AS string_value,\n       55000.75 AS decimal_value, CURDATE() AS date_value,\n       TRUE AS boolean_value;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT 101 AS int_value, 'Hello SQL' AS string_value,\n       55000.75 AS decimal_value, CURDATE() AS date_value,\n       TRUE AS boolean_value;",
+         "out": "+-----------+--------------+---------------+------------+---------------+\n| int_value | string_value | decimal_value | date_value | boolean_value |\n+-----------+--------------+---------------+------------+---------------+\n|       101 | Hello SQL    |      55000.75 | 2026-11-17 |             1 |\n+-----------+--------------+---------------+------------+---------------+\n1 row in set (0.00 sec)"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Creating the relations with constraints",
+     "note": "Constraints used: PRIMARY KEY, NOT NULL, UNIQUE, DEFAULT, CHECK and FOREIGN KEY.",
+     "blocks": [
+      {
+       "width": "half",
+       "caption": "Parent table Departments",
+       "db": "company_hr",
+       "sql": [
+        "CREATE TABLE Departments (",
+        "    dept_id   INT PRIMARY KEY,",
+        "    dept_name VARCHAR(50) NOT NULL UNIQUE,",
+        "    location  VARCHAR(50) DEFAULT 'Chennai'",
+        ");"
+       ],
+       "statements": [
+        "CREATE TABLE Departments (\n    dept_id   INT PRIMARY KEY,\n    dept_name VARCHAR(50) NOT NULL UNIQUE,\n    location  VARCHAR(50) DEFAULT 'Chennai'\n);"
+       ],
+       "results": [
+        {
+         "stmt": "CREATE TABLE Departments (\n    dept_id   INT PRIMARY KEY,\n    dept_name VARCHAR(50) NOT NULL UNIQUE,\n    location  VARCHAR(50) DEFAULT 'Chennai'\n);",
+         "out": "Query OK, 0 rows affected (0.05 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Child table Employees with every constraint type",
+       "db": "company_hr",
+       "sql": [
+        "CREATE TABLE Employees (",
+        "    emp_id     INT PRIMARY KEY,",
+        "    emp_name   VARCHAR(50) NOT NULL,",
+        "    gender     CHAR(1) CHECK (gender IN ('M','F')),",
+        "    dob        DATE,",
+        "    hire_date  DATE NOT NULL,",
+        "    salary     DECIMAL(10,2) CHECK (salary > 0),",
+        "    commission DECIMAL(10,2) DEFAULT NULL,",
+        "    email      VARCHAR(100) UNIQUE,",
+        "    dept_id    INT,",
+        "    FOREIGN KEY (dept_id)",
+        "        REFERENCES Departments(dept_id)",
+        ");"
+       ],
+       "statements": [
+        "CREATE TABLE Employees (\n    emp_id     INT PRIMARY KEY,\n    emp_name   VARCHAR(50) NOT NULL,\n    gender     CHAR(1) CHECK (gender IN ('M','F')),\n    dob        DATE,\n    hire_date  DATE NOT NULL,\n    salary     DECIMAL(10,2) CHECK (salary > 0),\n    commission DECIMAL(10,2) DEFAULT NULL,\n    email      VARCHAR(100) UNIQUE,\n    dept_id    INT,\n    FOREIGN KEY (dept_id)\n        REFERENCES Departments(dept_id)\n);"
+       ],
+       "results": [
+        {
+         "stmt": "CREATE TABLE Employees (\n    emp_id     INT PRIMARY KEY,\n    emp_name   VARCHAR(50) NOT NULL,\n    gender     CHAR(1) CHECK (gender IN ('M','F')),\n    dob        DATE,\n    hire_date  DATE NOT NULL,\n    salary     DECIMAL(10,2) CHECK (salary > 0),\n    commission DECIMAL(10,2) DEFAULT NULL,\n    email      VARCHAR(100) UNIQUE,\n    dept_id    INT,\n    FOREIGN KEY (dept_id)\n        REFERENCES Departments(dept_id)\n);",
+         "out": "Query OK, 0 rows affected (0.06 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Structure of the Employees relation (DESCRIBE)",
+       "db": "company_hr",
+       "sql": [
+        "DESCRIBE Employees;"
+       ],
+       "statements": [
+        "DESCRIBE Employees;"
+       ],
+       "results": [
+        {
+         "stmt": "DESCRIBE Employees;",
+         "out": "+------------+---------------+------+-----+---------+-------+\n| Field      | Type          | Null | Key | Default | Extra |\n+------------+---------------+------+-----+---------+-------+\n| emp_id     | int           | NO   | PRI | NULL    |       |\n| emp_name   | varchar(50)   | NO   |     | NULL    |       |\n| gender     | char(1)       | YES  |     | NULL    |       |\n| dob        | date          | YES  |     | NULL    |       |\n| hire_date  | date          | NO   |     | NULL    |       |\n| salary     | decimal(10,2) | YES  |     | NULL    |       |\n| commission | decimal(10,2) | YES  |     | NULL    |       |\n| email      | varchar(100)  | YES  | UNI | NULL    |       |\n| dept_id    | int           | YES  | MUL | NULL    |       |\n+------------+---------------+------+-----+---------+-------+\n9 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Composite primary key on two columns",
+       "db": "company_hr",
+       "sql": [
+        "CREATE TABLE Emp_Skills (",
+        "    emp_id INT, skill VARCHAR(30), level_no INT,",
+        "    PRIMARY KEY (emp_id, skill));",
+        "DESCRIBE Emp_Skills;",
+        "DROP TABLE Emp_Skills;"
+       ],
+       "statements": [
+        "CREATE TABLE Emp_Skills (\n    emp_id INT, skill VARCHAR(30), level_no INT,\n    PRIMARY KEY (emp_id, skill));",
+        "DESCRIBE Emp_Skills;",
+        "DROP TABLE Emp_Skills;"
+       ],
+       "results": [
+        {
+         "stmt": "CREATE TABLE Emp_Skills (\n    emp_id INT, skill VARCHAR(30), level_no INT,\n    PRIMARY KEY (emp_id, skill));",
+         "out": "Query OK, 0 rows affected (0.04 sec)"
+        },
+        {
+         "stmt": "DESCRIBE Emp_Skills;",
+         "out": "+----------+-------------+------+-----+---------+-------+\n| Field    | Type        | Null | Key | Default | Extra |\n+----------+-------------+------+-----+---------+-------+\n| emp_id   | int         | NO   | PRI | NULL    |       |\n| skill    | varchar(30) | NO   | PRI | NULL    |       |\n| level_no | int         | YES  |     | NULL    |       |\n+----------+-------------+------+-----+---------+-------+\n3 rows in set (0.00 sec)"
+        },
+        {
+         "stmt": "DROP TABLE Emp_Skills;",
+         "out": "Query OK, 0 rows affected (0.04 sec)"
+        }
+       ]
+      },
+      {
+       "width": "full",
+       "caption": "Insert five departments and twelve employees",
+       "db": "company_hr",
+       "sql": [
+        "INSERT INTO Departments (dept_id, dept_name, location) VALUES",
+        "(10, 'Computing', 'Chennai'), (20, 'DSBS', 'Chennai'), (30, 'HR', 'Bengaluru'),",
+        "(40, 'Finance', 'Mumbai'), (50, 'Marketing', 'Delhi');",
+        "INSERT INTO Employees VALUES",
+        "(101, 'arun kumar',    'M', '1998-05-14', '2021-06-01', 55000, NULL, 'arun.kumar@corp.com',    10),",
+        "(102, 'Divya Sharma',  'F', '1997-11-23', '2020-03-15', 62000, 3500, 'divya.sharma@corp.com',  10),",
+        "(103, 'ROHAN VERMA',   'M', '1999-01-09', '2022-08-19', 48000, NULL, 'rohan.verma@corp.com',   20),",
+        "(104, 'Priya Nair',    'F', '1996-07-30', '2019-01-10', 71000, 5000, 'priya.nair@corp.com',    20),",
+        "(105, 'sanjay Gupta',  'M', '2000-03-17', '2023-02-01', 40000, NULL, 'sanjay.gupta@corp.com',  20),",
+        "(106, 'Meena Iyer',    'F', '1995-09-05', '2018-11-21', 85000, 7000, 'meena.iyer@corp.com',    30),",
+        "(107, 'Kiran Rao',     'M', '1998-12-01', '2021-09-09', 53000, NULL, 'kiran.rao@corp.com',     30),",
+        "(108, 'Anita Desai',   'F', '1994-04-22', '2017-05-30', 91000, 8500, 'anita.desai@corp.com',   40),",
+        "(109, 'Vikram Singh',  'M', '1999-08-08', '2022-01-14', 46000, NULL, 'vikram.singh@corp.com',  40),",
+        "(110, 'Neha Joshi',    'F', '1997-02-27', '2020-07-07', 58000, 2500, 'neha.joshi@corp.com',    50),",
+        "(111, 'Suresh Babu',   'M', '1996-10-19', '2019-12-12', 64000, NULL, 'suresh.babu@corp.com',   50),",
+        "(112, 'Lakshmi Menon', 'F', '2000-06-15', '2023-06-20', 39000, NULL, 'lakshmi.menon@corp.com', NULL);"
+       ],
+       "statements": [
+        "INSERT INTO Departments (dept_id, dept_name, location) VALUES\n(10, 'Computing', 'Chennai'), (20, 'DSBS', 'Chennai'), (30, 'HR', 'Bengaluru'),\n(40, 'Finance', 'Mumbai'), (50, 'Marketing', 'Delhi');",
+        "INSERT INTO Employees VALUES\n(101, 'arun kumar',    'M', '1998-05-14', '2021-06-01', 55000, NULL, 'arun.kumar@corp.com',    10),\n(102, 'Divya Sharma',  'F', '1997-11-23', '2020-03-15', 62000, 3500, 'divya.sharma@corp.com',  10),\n(103, 'ROHAN VERMA',   'M', '1999-01-09', '2022-08-19', 48000, NULL, 'rohan.verma@corp.com',   20),\n(104, 'Priya Nair',    'F', '1996-07-30', '2019-01-10', 71000, 5000, 'priya.nair@corp.com',    20),\n(105, 'sanjay Gupta',  'M', '2000-03-17', '2023-02-01', 40000, NULL, 'sanjay.gupta@corp.com',  20),\n(106, 'Meena Iyer',    'F', '1995-09-05', '2018-11-21', 85000, 7000, 'meena.iyer@corp.com',    30),\n(107, 'Kiran Rao',     'M', '1998-12-01', '2021-09-09', 53000, NULL, 'kiran.rao@corp.com',     30),\n(108, 'Anita Desai',   'F', '1994-04-22', '2017-05-30', 91000, 8500, 'anita.desai@corp.com',   40),\n(109, 'Vikram Singh',  'M', '1999-08-08', '2022-01-14', 46000, NULL, 'vikram.singh@corp.com',  40),\n(110, 'Neha Joshi',    'F', '1997-02-27', '2020-07-07', 58000, 2500, 'neha.joshi@corp.com',    50),\n(111, 'Suresh Babu',   'M', '1996-10-19', '2019-12-12', 64000, NULL, 'suresh.babu@corp.com',   50),\n(112, 'Lakshmi Menon', 'F', '2000-06-15', '2023-06-20', 39000, NULL, 'lakshmi.menon@corp.com', NULL);"
+       ],
+       "results": [
+        {
+         "stmt": "INSERT INTO Departments (dept_id, dept_name, location) VALUES\n(10, 'Computing', 'Chennai'), (20, 'DSBS', 'Chennai'), (30, 'HR', 'Bengaluru'),\n(40, 'Finance', 'Mumbai'), (50, 'Marketing', 'Delhi');",
+         "out": "Query OK, 5 rows affected (0.01 sec)\nRecords: 5  Duplicates: 0  Warnings: 0"
+        },
+        {
+         "stmt": "INSERT INTO Employees VALUES\n(101, 'arun kumar',    'M', '1998-05-14', '2021-06-01', 55000, NULL, 'arun.kumar@corp.com',    10),\n(102, 'Divya Sharma',  'F', '1997-11-23', '2020-03-15', 62000, 3500, 'divya.sharma@corp.com',  10),\n(103, 'ROHAN VERMA',   'M', '1999-01-09', '2022-08-19', 48000, NULL, 'rohan.verma@corp.com',   20),\n(104, 'Priya Nair',    'F', '1996-07-30', '2019-01-10', 71000, 5000, 'priya.nair@corp.com',    20),\n(105, 'sanjay Gupta',  'M', '2000-03-17', '2023-02-01', 40000, NULL, 'sanjay.gupta@corp.com',  20),\n(106, 'Meena Iyer',    'F', '1995-09-05', '2018-11-21', 85000, 7000, 'meena.iyer@corp.com',    30),\n(107, 'Kiran Rao',     'M', '1998-12-01', '2021-09-09', 53000, NULL, 'kiran.rao@corp.com',     30),\n(108, 'Anita Desai',   'F', '1994-04-22', '2017-05-30', 91000, 8500, 'anita.desai@corp.com',   40),\n(109, 'Vikram Singh',  'M', '1999-08-08', '2022-01-14', 46000, NULL, 'vikram.singh@corp.com',  40),\n(110, 'Neha Joshi',    'F', '1997-02-27', '2020-07-07', 58000, 2500, 'neha.joshi@corp.com',    50),\n(111, 'Suresh Babu',   'M', '1996-10-19', '2019-12-12', 64000, NULL, 'suresh.babu@corp.com',   50),\n(112, 'Lakshmi Menon', 'F', '2000-06-15', '2023-06-20', 39000, NULL, 'lakshmi.menon@corp.com', NULL);",
+         "out": "Query OK, 12 rows affected (0.00 sec)\nRecords: 12  Duplicates: 0  Warnings: 0"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Basic SELECT and the WHERE clause",
+     "note": "",
+     "blocks": [
+      {
+       "width": "full",
+       "caption": "Display all records of the Employees table",
+       "db": "company_hr",
+       "sql": [
+        "SELECT * FROM Employees;"
+       ],
+       "statements": [
+        "SELECT * FROM Employees;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT * FROM Employees;",
+         "out": "+--------+---------------+--------+------------+------------+----------+------------+------------------------+---------+\n| emp_id | emp_name      | gender | dob        | hire_date  | salary   | commission | email                  | dept_id |\n+--------+---------------+--------+------------+------------+----------+------------+------------------------+---------+\n|    101 | arun kumar    | M      | 1998-05-14 | 2021-06-01 | 55000.00 |       NULL | arun.kumar@corp.com    |      10 |\n|    102 | Divya Sharma  | F      | 1997-11-23 | 2020-03-15 | 62000.00 |    3500.00 | divya.sharma@corp.com  |      10 |\n|    103 | ROHAN VERMA   | M      | 1999-01-09 | 2022-08-19 | 48000.00 |       NULL | rohan.verma@corp.com   |      20 |\n|    104 | Priya Nair    | F      | 1996-07-30 | 2019-01-10 | 71000.00 |    5000.00 | priya.nair@corp.com    |      20 |\n|    105 | sanjay Gupta  | M      | 2000-03-17 | 2023-02-01 | 40000.00 |       NULL | sanjay.gupta@corp.com  |      20 |\n|    106 | Meena Iyer    | F      | 1995-09-05 | 2018-11-21 | 85000.00 |    7000.00 | meena.iyer@corp.com    |      30 |\n|    107 | Kiran Rao     | M      | 1998-12-01 | 2021-09-09 | 53000.00 |       NULL | kiran.rao@corp.com     |      30 |\n|    108 | Anita Desai   | F      | 1994-04-22 | 2017-05-30 | 91000.00 |    8500.00 | anita.desai@corp.com   |      40 |\n|    109 | Vikram Singh  | M      | 1999-08-08 | 2022-01-14 | 46000.00 |       NULL | vikram.singh@corp.com  |      40 |\n|    110 | Neha Joshi    | F      | 1997-02-27 | 2020-07-07 | 58000.00 |    2500.00 | neha.joshi@corp.com    |      50 |\n|    111 | Suresh Babu   | M      | 1996-10-19 | 2019-12-12 | 64000.00 |       NULL | suresh.babu@corp.com   |      50 |\n|    112 | Lakshmi Menon | F      | 2000-06-15 | 2023-06-20 | 39000.00 |       NULL | lakshmi.menon@corp.com |    NULL |\n+--------+---------------+--------+------------+------------+----------+------------+------------------------+---------+\n12 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Projection: selected columns, with aliases and arithmetic",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name AS name, salary,",
+        "       salary * 12 AS annual_salary",
+        "FROM Employees;"
+       ],
+       "statements": [
+        "SELECT emp_name AS name, salary,\n       salary * 12 AS annual_salary\nFROM Employees;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name AS name, salary,\n       salary * 12 AS annual_salary\nFROM Employees;",
+         "out": "+---------------+----------+---------------+\n| name          | salary   | annual_salary |\n+---------------+----------+---------------+\n| arun kumar    | 55000.00 |     660000.00 |\n| Divya Sharma  | 62000.00 |     744000.00 |\n| ROHAN VERMA   | 48000.00 |     576000.00 |\n| Priya Nair    | 71000.00 |     852000.00 |\n| sanjay Gupta  | 40000.00 |     480000.00 |\n| Meena Iyer    | 85000.00 |    1020000.00 |\n| Kiran Rao     | 53000.00 |     636000.00 |\n| Anita Desai   | 91000.00 |    1092000.00 |\n| Vikram Singh  | 46000.00 |     552000.00 |\n| Neha Joshi    | 58000.00 |     696000.00 |\n| Suresh Babu   | 64000.00 |     768000.00 |\n| Lakshmi Menon | 39000.00 |     468000.00 |\n+---------------+----------+---------------+\n12 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Each location once (DISTINCT)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT DISTINCT location FROM Departments;"
+       ],
+       "statements": [
+        "SELECT DISTINCT location FROM Departments;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT DISTINCT location FROM Departments;",
+         "out": "+-----------+\n| location  |\n+-----------+\n| Chennai   |\n| Bengaluru |\n| Mumbai    |\n| Delhi     |\n+-----------+\n4 rows in set (0.01 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "WHERE with equality",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_id, emp_name, dept_id",
+        "FROM Employees WHERE dept_id = 20;"
+       ],
+       "statements": [
+        "SELECT emp_id, emp_name, dept_id\nFROM Employees WHERE dept_id = 20;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_id, emp_name, dept_id\nFROM Employees WHERE dept_id = 20;",
+         "out": "+--------+--------------+---------+\n| emp_id | emp_name     | dept_id |\n+--------+--------------+---------+\n|    103 | ROHAN VERMA  |      20 |\n|    104 | Priya Nair   |      20 |\n|    105 | sanjay Gupta |      20 |\n+--------+--------------+---------+\n3 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "WHERE with a comparison operator",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, salary",
+        "FROM Employees WHERE salary > 70000;"
+       ],
+       "statements": [
+        "SELECT emp_name, salary\nFROM Employees WHERE salary > 70000;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, salary\nFROM Employees WHERE salary > 70000;",
+         "out": "+-------------+----------+\n| emp_name    | salary   |\n+-------------+----------+\n| Priya Nair  | 71000.00 |\n| Meena Iyer  | 85000.00 |\n| Anita Desai | 91000.00 |\n+-------------+----------+\n3 rows in set (0.00 sec)"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "DML: INSERT, UPDATE and DELETE",
+     "note": "A scratch table, Interns, is used so that Employees is not changed.",
+     "blocks": [
+      {
+       "width": "half",
+       "caption": "Single-row and multi-row INSERT",
+       "db": "company_hr",
+       "sql": [
+        "CREATE TABLE Interns (intern_id INT PRIMARY KEY,",
+        "  intern_name VARCHAR(40), stipend DECIMAL(8,2),",
+        "  dept_id INT);",
+        "INSERT INTO Interns VALUES (1, 'Asha', 12000, 10);",
+        "INSERT INTO Interns VALUES (2, 'Ravi', 10000, 20),",
+        "  (3, 'Farah', 11000, 20), (4, 'Joel', 9000, 30);",
+        "SELECT * FROM Interns;"
+       ],
+       "statements": [
+        "CREATE TABLE Interns (intern_id INT PRIMARY KEY,\n  intern_name VARCHAR(40), stipend DECIMAL(8,2),\n  dept_id INT);",
+        "INSERT INTO Interns VALUES (1, 'Asha', 12000, 10);",
+        "INSERT INTO Interns VALUES (2, 'Ravi', 10000, 20),\n  (3, 'Farah', 11000, 20), (4, 'Joel', 9000, 30);",
+        "SELECT * FROM Interns;"
+       ],
+       "results": [
+        {
+         "stmt": "CREATE TABLE Interns (intern_id INT PRIMARY KEY,\n  intern_name VARCHAR(40), stipend DECIMAL(8,2),\n  dept_id INT);",
+         "out": "Query OK, 0 rows affected (0.06 sec)"
+        },
+        {
+         "stmt": "INSERT INTO Interns VALUES (1, 'Asha', 12000, 10);",
+         "out": "Query OK, 1 row affected (0.01 sec)"
+        },
+        {
+         "stmt": "INSERT INTO Interns VALUES (2, 'Ravi', 10000, 20),\n  (3, 'Farah', 11000, 20), (4, 'Joel', 9000, 30);",
+         "out": "Query OK, 3 rows affected (0.01 sec)\nRecords: 3  Duplicates: 0  Warnings: 0"
+        },
+        {
+         "stmt": "SELECT * FROM Interns;",
+         "out": "+-----------+-------------+----------+---------+\n| intern_id | intern_name | stipend  | dept_id |\n+-----------+-------------+----------+---------+\n|         1 | Asha        | 12000.00 |      10 |\n|         2 | Ravi        | 10000.00 |      20 |\n|         3 | Farah       | 11000.00 |      20 |\n|         4 | Joel        |  9000.00 |      30 |\n+-----------+-------------+----------+---------+\n4 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "UPDATE one row, then several rows",
+       "db": "company_hr",
+       "sql": [
+        "UPDATE Interns SET stipend = 15000",
+        "WHERE intern_id = 1;",
+        "UPDATE Interns SET stipend = stipend + 2000",
+        "WHERE dept_id = 20;",
+        "SELECT * FROM Interns;"
+       ],
+       "statements": [
+        "UPDATE Interns SET stipend = 15000\nWHERE intern_id = 1;",
+        "UPDATE Interns SET stipend = stipend + 2000\nWHERE dept_id = 20;",
+        "SELECT * FROM Interns;"
+       ],
+       "results": [
+        {
+         "stmt": "UPDATE Interns SET stipend = 15000\nWHERE intern_id = 1;",
+         "out": "Query OK, 1 row affected (0.00 sec)\nRows matched: 1  Changed: 1  Warnings: 0"
+        },
+        {
+         "stmt": "UPDATE Interns SET stipend = stipend + 2000\nWHERE dept_id = 20;",
+         "out": "Query OK, 2 rows affected (0.01 sec)\nRows matched: 2  Changed: 2  Warnings: 0"
+        },
+        {
+         "stmt": "SELECT * FROM Interns;",
+         "out": "+-----------+-------------+----------+---------+\n| intern_id | intern_name | stipend  | dept_id |\n+-----------+-------------+----------+---------+\n|         1 | Asha        | 15000.00 |      10 |\n|         2 | Ravi        | 12000.00 |      20 |\n|         3 | Farah       | 13000.00 |      20 |\n|         4 | Joel        |  9000.00 |      30 |\n+-----------+-------------+----------+---------+\n4 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "DELETE one row, then rows matching a condition",
+       "db": "company_hr",
+       "sql": [
+        "DELETE FROM Interns WHERE intern_id = 4;",
+        "DELETE FROM Interns WHERE stipend < 13000;",
+        "SELECT * FROM Interns;"
+       ],
+       "statements": [
+        "DELETE FROM Interns WHERE intern_id = 4;",
+        "DELETE FROM Interns WHERE stipend < 13000;",
+        "SELECT * FROM Interns;"
+       ],
+       "results": [
+        {
+         "stmt": "DELETE FROM Interns WHERE intern_id = 4;",
+         "out": "Query OK, 1 row affected (0.01 sec)"
+        },
+        {
+         "stmt": "DELETE FROM Interns WHERE stipend < 13000;",
+         "out": "Query OK, 1 row affected (0.00 sec)"
+        },
+        {
+         "stmt": "SELECT * FROM Interns;",
+         "out": "+-----------+-------------+----------+---------+\n| intern_id | intern_name | stipend  | dept_id |\n+-----------+-------------+----------+---------+\n|         1 | Asha        | 15000.00 |      10 |\n|         3 | Farah       | 13000.00 |      20 |\n+-----------+-------------+----------+---------+\n2 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Duplicate primary key (error expected)",
+       "db": "company_hr",
+       "sql": [
+        "INSERT INTO Interns",
+        "VALUES (1, 'Repeat', 9000, 10);"
+       ],
+       "statements": [
+        "INSERT INTO Interns\nVALUES (1, 'Repeat', 9000, 10);"
+       ],
+       "results": [
+        {
+         "stmt": "INSERT INTO Interns\nVALUES (1, 'Repeat', 9000, 10);",
+         "out": "ERROR 1062 (23000): Duplicate entry '1' for key 'Interns.PRIMARY'"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "DDL: ALTER, RENAME, TRUNCATE and DROP",
+     "note": "",
+     "blocks": [
+      {
+       "width": "full",
+       "caption": "ADD, MODIFY, RENAME and DROP a column, then check the structure",
+       "db": "company_hr",
+       "sql": [
+        "ALTER TABLE Interns ADD COLUMN college VARCHAR(40) DEFAULT 'SRM';",
+        "ALTER TABLE Interns MODIFY COLUMN intern_name VARCHAR(60);",
+        "ALTER TABLE Interns RENAME COLUMN stipend TO monthly_stipend;",
+        "ALTER TABLE Interns DROP COLUMN dept_id;",
+        "DESCRIBE Interns;"
+       ],
+       "statements": [
+        "ALTER TABLE Interns ADD COLUMN college VARCHAR(40) DEFAULT 'SRM';",
+        "ALTER TABLE Interns MODIFY COLUMN intern_name VARCHAR(60);",
+        "ALTER TABLE Interns RENAME COLUMN stipend TO monthly_stipend;",
+        "ALTER TABLE Interns DROP COLUMN dept_id;",
+        "DESCRIBE Interns;"
+       ],
+       "results": [
+        {
+         "stmt": "ALTER TABLE Interns ADD COLUMN college VARCHAR(40) DEFAULT 'SRM';",
+         "out": "Query OK, 0 rows affected (0.02 sec)\nRecords: 0  Duplicates: 0  Warnings: 0"
+        },
+        {
+         "stmt": "ALTER TABLE Interns MODIFY COLUMN intern_name VARCHAR(60);",
+         "out": "Query OK, 0 rows affected (0.02 sec)\nRecords: 0  Duplicates: 0  Warnings: 0"
+        },
+        {
+         "stmt": "ALTER TABLE Interns RENAME COLUMN stipend TO monthly_stipend;",
+         "out": "Query OK, 0 rows affected (0.02 sec)\nRecords: 0  Duplicates: 0  Warnings: 0"
+        },
+        {
+         "stmt": "ALTER TABLE Interns DROP COLUMN dept_id;",
+         "out": "Query OK, 0 rows affected (0.03 sec)\nRecords: 0  Duplicates: 0  Warnings: 0"
+        },
+        {
+         "stmt": "DESCRIBE Interns;",
+         "out": "+-----------------+--------------+------+-----+---------+-------+\n| Field           | Type         | Null | Key | Default | Extra |\n+-----------------+--------------+------+-----+---------+-------+\n| intern_id       | int          | NO   | PRI | NULL    |       |\n| intern_name     | varchar(60)  | YES  |     | NULL    |       |\n| monthly_stipend | decimal(8,2) | YES  |     | NULL    |       |\n| college         | varchar(40)  | YES  |     | SRM     |       |\n+-----------------+--------------+------+-----+---------+-------+\n4 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "full",
+       "caption": "Rename, truncate and drop the table",
+       "db": "company_hr",
+       "sql": [
+        "RENAME TABLE Interns TO Trainees;",
+        "TRUNCATE TABLE Trainees;",
+        "SELECT * FROM Trainees;",
+        "DROP TABLE Trainees;",
+        "DROP TABLE IF EXISTS Trainees;"
+       ],
+       "statements": [
+        "RENAME TABLE Interns TO Trainees;",
+        "TRUNCATE TABLE Trainees;",
+        "SELECT * FROM Trainees;",
+        "DROP TABLE Trainees;",
+        "DROP TABLE IF EXISTS Trainees;"
+       ],
+       "results": [
+        {
+         "stmt": "RENAME TABLE Interns TO Trainees;",
+         "out": "Query OK, 0 rows affected (0.03 sec)"
+        },
+        {
+         "stmt": "TRUNCATE TABLE Trainees;",
+         "out": "Query OK, 0 rows affected (0.06 sec)"
+        },
+        {
+         "stmt": "SELECT * FROM Trainees;",
+         "out": "Empty set (0.00 sec)"
+        },
+        {
+         "stmt": "DROP TABLE Trainees;",
+         "out": "Query OK, 0 rows affected (0.02 sec)"
+        },
+        {
+         "stmt": "DROP TABLE IF EXISTS Trainees;",
+         "out": "Query OK, 0 rows affected, 1 warning (0.00 sec)"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "num": 2,
+   "sections": [
+    {
+     "heading": "Comparison operators (=, <>, >, <, >=, <=)",
+     "note": "",
+     "blocks": [
+      {
+       "width": "half",
+       "caption": "Equal to (=)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, dept_id FROM Employees",
+        "WHERE dept_id = 40;"
+       ],
+       "statements": [
+        "SELECT emp_name, dept_id FROM Employees\nWHERE dept_id = 40;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, dept_id FROM Employees\nWHERE dept_id = 40;",
+         "out": "+--------------+---------+\n| emp_name     | dept_id |\n+--------------+---------+\n| Anita Desai  |      40 |\n| Vikram Singh |      40 |\n+--------------+---------+\n2 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Not equal to (<>)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT dept_name, location FROM Departments",
+        "WHERE location <> 'Chennai';"
+       ],
+       "statements": [
+        "SELECT dept_name, location FROM Departments\nWHERE location <> 'Chennai';"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT dept_name, location FROM Departments\nWHERE location <> 'Chennai';",
+         "out": "+-----------+-----------+\n| dept_name | location  |\n+-----------+-----------+\n| HR        | Bengaluru |\n| Finance   | Mumbai    |\n| Marketing | Delhi     |\n+-----------+-----------+\n3 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Less than (<) and less than or equal (<=)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, salary FROM Employees",
+        "WHERE salary < 46000 OR salary <= 39000;"
+       ],
+       "statements": [
+        "SELECT emp_name, salary FROM Employees\nWHERE salary < 46000 OR salary <= 39000;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, salary FROM Employees\nWHERE salary < 46000 OR salary <= 39000;",
+         "out": "+---------------+----------+\n| emp_name      | salary   |\n+---------------+----------+\n| sanjay Gupta  | 40000.00 |\n| Lakshmi Menon | 39000.00 |\n+---------------+----------+\n2 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Greater than or equal (>=) on a date",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, hire_date FROM Employees",
+        "WHERE hire_date >= '2022-01-01';"
+       ],
+       "statements": [
+        "SELECT emp_name, hire_date FROM Employees\nWHERE hire_date >= '2022-01-01';"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, hire_date FROM Employees\nWHERE hire_date >= '2022-01-01';",
+         "out": "+---------------+------------+\n| emp_name      | hire_date  |\n+---------------+------------+\n| ROHAN VERMA   | 2022-08-19 |\n| sanjay Gupta  | 2023-02-01 |\n| Vikram Singh  | 2022-01-14 |\n| Lakshmi Menon | 2023-06-20 |\n+---------------+------------+\n4 rows in set (0.00 sec)"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Compound search conditions (AND, OR, NOT)",
+     "note": "",
+     "blocks": [
+      {
+       "width": "half",
+       "caption": "AND: both conditions must be true",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, dept_id, salary",
+        "FROM Employees",
+        "WHERE dept_id = 20 AND salary > 45000;"
+       ],
+       "statements": [
+        "SELECT emp_name, dept_id, salary\nFROM Employees\nWHERE dept_id = 20 AND salary > 45000;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, dept_id, salary\nFROM Employees\nWHERE dept_id = 20 AND salary > 45000;",
+         "out": "+-------------+---------+----------+\n| emp_name    | dept_id | salary   |\n+-------------+---------+----------+\n| ROHAN VERMA |      20 | 48000.00 |\n| Priya Nair  |      20 | 71000.00 |\n+-------------+---------+----------+\n2 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "OR: either condition may be true",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, dept_id, commission",
+        "FROM Employees",
+        "WHERE dept_id = 30 OR commission > 5000;"
+       ],
+       "statements": [
+        "SELECT emp_name, dept_id, commission\nFROM Employees\nWHERE dept_id = 30 OR commission > 5000;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, dept_id, commission\nFROM Employees\nWHERE dept_id = 30 OR commission > 5000;",
+         "out": "+-------------+---------+------------+\n| emp_name    | dept_id | commission |\n+-------------+---------+------------+\n| Meena Iyer  |      30 |    7000.00 |\n| Kiran Rao   |      30 |       NULL |\n| Anita Desai |      40 |    8500.00 |\n+-------------+---------+------------+\n3 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "NOT: the NULL dept_id row is not returned",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, dept_id FROM Employees",
+        "WHERE NOT dept_id <= 20;"
+       ],
+       "statements": [
+        "SELECT emp_name, dept_id FROM Employees\nWHERE NOT dept_id <= 20;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, dept_id FROM Employees\nWHERE NOT dept_id <= 20;",
+         "out": "+--------------+---------+\n| emp_name     | dept_id |\n+--------------+---------+\n| Meena Iyer   |      30 |\n| Kiran Rao    |      30 |\n| Anita Desai  |      40 |\n| Vikram Singh |      40 |\n| Neha Joshi   |      50 |\n| Suresh Babu  |      50 |\n+--------------+---------+\n6 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "AND and OR together, grouped with brackets",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, gender, salary, dept_id",
+        "FROM Employees",
+        "WHERE (gender = 'F' AND salary > 60000)",
+        "   OR dept_id = 40;"
+       ],
+       "statements": [
+        "SELECT emp_name, gender, salary, dept_id\nFROM Employees\nWHERE (gender = 'F' AND salary > 60000)\n   OR dept_id = 40;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, gender, salary, dept_id\nFROM Employees\nWHERE (gender = 'F' AND salary > 60000)\n   OR dept_id = 40;",
+         "out": "+--------------+--------+----------+---------+\n| emp_name     | gender | salary   | dept_id |\n+--------------+--------+----------+---------+\n| Divya Sharma | F      | 62000.00 |      10 |\n| Priya Nair   | F      | 71000.00 |      20 |\n| Meena Iyer   | F      | 85000.00 |      30 |\n| Anita Desai  | F      | 91000.00 |      40 |\n| Vikram Singh | M      | 46000.00 |      40 |\n+--------------+--------+----------+---------+\n5 rows in set (0.00 sec)"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Date functions",
+     "note": "",
+     "blocks": [
+      {
+       "width": "half",
+       "caption": "Current date and time",
+       "db": "company_hr",
+       "sql": [
+        "SELECT CURDATE() AS today, CURTIME() AS time_now,",
+        "       NOW() AS date_time;"
+       ],
+       "statements": [
+        "SELECT CURDATE() AS today, CURTIME() AS time_now,\n       NOW() AS date_time;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT CURDATE() AS today, CURTIME() AS time_now,\n       NOW() AS date_time;",
+         "out": "+------------+----------+---------------------+\n| today      | time_now | date_time           |\n+------------+----------+---------------------+\n| 2026-11-17 | 20:04:06 | 2026-11-17 20:04:06 |\n+------------+----------+---------------------+\n1 row in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Parts of a date (YEAR, MONTH, DAY)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, YEAR(hire_date) AS yr,",
+        "       MONTH(hire_date) AS mon, DAY(hire_date) AS dy",
+        "FROM Employees WHERE dept_id <= 30;"
+       ],
+       "statements": [
+        "SELECT emp_name, YEAR(hire_date) AS yr,\n       MONTH(hire_date) AS mon, DAY(hire_date) AS dy\nFROM Employees WHERE dept_id <= 30;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, YEAR(hire_date) AS yr,\n       MONTH(hire_date) AS mon, DAY(hire_date) AS dy\nFROM Employees WHERE dept_id <= 30;",
+         "out": "+--------------+------+------+------+\n| emp_name     | yr   | mon  | dy   |\n+--------------+------+------+------+\n| arun kumar   | 2021 |    6 |    1 |\n| Divya Sharma | 2020 |    3 |   15 |\n| ROHAN VERMA  | 2022 |    8 |   19 |\n| Priya Nair   | 2019 |    1 |   10 |\n| sanjay Gupta | 2023 |    2 |    1 |\n| Meena Iyer   | 2018 |   11 |   21 |\n| Kiran Rao    | 2021 |    9 |    9 |\n+--------------+------+------+------+\n7 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "full",
+       "caption": "Month and weekday names (MONTHNAME, DAYNAME)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, hire_date, MONTHNAME(hire_date) AS month_name,",
+        "       DAYNAME(hire_date) AS day_name",
+        "FROM Employees WHERE dept_id >= 30;"
+       ],
+       "statements": [
+        "SELECT emp_name, hire_date, MONTHNAME(hire_date) AS month_name,\n       DAYNAME(hire_date) AS day_name\nFROM Employees WHERE dept_id >= 30;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, hire_date, MONTHNAME(hire_date) AS month_name,\n       DAYNAME(hire_date) AS day_name\nFROM Employees WHERE dept_id >= 30;",
+         "out": "+--------------+------------+------------+-----------+\n| emp_name     | hire_date  | month_name | day_name  |\n+--------------+------------+------------+-----------+\n| Meena Iyer   | 2018-11-21 | November   | Wednesday |\n| Kiran Rao    | 2021-09-09 | September  | Thursday  |\n| Anita Desai  | 2017-05-30 | May        | Tuesday   |\n| Vikram Singh | 2022-01-14 | January    | Friday    |\n| Neha Joshi   | 2020-07-07 | July       | Tuesday   |\n| Suresh Babu  | 2019-12-12 | December   | Thursday  |\n+--------------+------------+------------+-----------+\n6 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "full",
+       "caption": "Date arithmetic (DATE_ADD, DATE_SUB) and differences (DATEDIFF, TIMESTAMPDIFF)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, hire_date,",
+        "       DATE_ADD(hire_date, INTERVAL 90 DAY)          AS probation_end,",
+        "       DATE_SUB(hire_date, INTERVAL 1 MONTH)         AS offer_date,",
+        "       DATEDIFF(CURDATE(), hire_date)                AS days_worked,",
+        "       TIMESTAMPDIFF(YEAR, hire_date, CURDATE())     AS years_service",
+        "FROM Employees WHERE dept_id <= 20;"
+       ],
+       "statements": [
+        "SELECT emp_name, hire_date,\n       DATE_ADD(hire_date, INTERVAL 90 DAY)          AS probation_end,\n       DATE_SUB(hire_date, INTERVAL 1 MONTH)         AS offer_date,\n       DATEDIFF(CURDATE(), hire_date)                AS days_worked,\n       TIMESTAMPDIFF(YEAR, hire_date, CURDATE())     AS years_service\nFROM Employees WHERE dept_id <= 20;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, hire_date,\n       DATE_ADD(hire_date, INTERVAL 90 DAY)          AS probation_end,\n       DATE_SUB(hire_date, INTERVAL 1 MONTH)         AS offer_date,\n       DATEDIFF(CURDATE(), hire_date)                AS days_worked,\n       TIMESTAMPDIFF(YEAR, hire_date, CURDATE())     AS years_service\nFROM Employees WHERE dept_id <= 20;",
+         "out": "+--------------+------------+---------------+------------+-------------+---------------+\n| emp_name     | hire_date  | probation_end | offer_date | days_worked | years_service |\n+--------------+------------+---------------+------------+-------------+---------------+\n| arun kumar   | 2021-06-01 | 2021-08-30    | 2021-05-01 |        1995 |             5 |\n| Divya Sharma | 2020-03-15 | 2020-06-13    | 2020-02-15 |        2438 |             6 |\n| ROHAN VERMA  | 2022-08-19 | 2022-11-17    | 2022-07-19 |        1551 |             4 |\n| Priya Nair   | 2019-01-10 | 2019-04-10    | 2018-12-10 |        2868 |             7 |\n| sanjay Gupta | 2023-02-01 | 2023-05-02    | 2023-01-01 |        1385 |             3 |\n+--------------+------------+---------------+------------+-------------+---------------+\n5 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Filtering rows by year (YEAR in WHERE)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, hire_date FROM Employees",
+        "WHERE YEAR(hire_date) = 2022;"
+       ],
+       "statements": [
+        "SELECT emp_name, hire_date FROM Employees\nWHERE YEAR(hire_date) = 2022;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, hire_date FROM Employees\nWHERE YEAR(hire_date) = 2022;",
+         "out": "+--------------+------------+\n| emp_name     | hire_date  |\n+--------------+------------+\n| ROHAN VERMA  | 2022-08-19 |\n| Vikram Singh | 2022-01-14 |\n+--------------+------------+\n2 rows in set (0.00 sec)"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "LIMIT",
+     "note": "",
+     "blocks": [
+      {
+       "width": "half",
+       "caption": "Top three salaries (ORDER BY with LIMIT)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, salary FROM Employees",
+        "ORDER BY salary DESC LIMIT 3;"
+       ],
+       "statements": [
+        "SELECT emp_name, salary FROM Employees\nORDER BY salary DESC LIMIT 3;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, salary FROM Employees\nORDER BY salary DESC LIMIT 3;",
+         "out": "+-------------+----------+\n| emp_name    | salary   |\n+-------------+----------+\n| Anita Desai | 91000.00 |\n| Meena Iyer  | 85000.00 |\n| Priya Nair  | 71000.00 |\n+-------------+----------+\n3 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Page 2 with four rows per page (LIMIT ... OFFSET)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_id, emp_name FROM Employees",
+        "ORDER BY emp_id LIMIT 4 OFFSET 4;"
+       ],
+       "statements": [
+        "SELECT emp_id, emp_name FROM Employees\nORDER BY emp_id LIMIT 4 OFFSET 4;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_id, emp_name FROM Employees\nORDER BY emp_id LIMIT 4 OFFSET 4;",
+         "out": "+--------+--------------+\n| emp_id | emp_name     |\n+--------+--------------+\n|    105 | sanjay Gupta |\n|    106 | Meena Iyer   |\n|    107 | Kiran Rao    |\n|    108 | Anita Desai  |\n+--------+--------------+\n4 rows in set (0.00 sec)"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "num": 3,
+   "sections": [
+    {
+     "heading": "Constraints in use",
+     "note": "Each statement below deliberately breaks one constraint; MySQL rejects it.",
+     "blocks": [
+      {
+       "width": "full",
+       "caption": "NOT NULL and UNIQUE violations (errors expected)",
+       "db": "company_hr",
+       "sql": [
+        "INSERT INTO Employees (emp_id, emp_name, hire_date) VALUES (113, NULL, '2024-01-01');",
+        "INSERT INTO Employees (emp_id, emp_name, hire_date, email)",
+        "VALUES (113, 'Copy User', '2024-01-01', 'arun.kumar@corp.com');",
+        "INSERT INTO Departments (dept_id, dept_name) VALUES (60, 'HR');"
+       ],
+       "statements": [
+        "INSERT INTO Employees (emp_id, emp_name, hire_date) VALUES (113, NULL, '2024-01-01');",
+        "INSERT INTO Employees (emp_id, emp_name, hire_date, email)\nVALUES (113, 'Copy User', '2024-01-01', 'arun.kumar@corp.com');",
+        "INSERT INTO Departments (dept_id, dept_name) VALUES (60, 'HR');"
+       ],
+       "results": [
+        {
+         "stmt": "INSERT INTO Employees (emp_id, emp_name, hire_date) VALUES (113, NULL, '2024-01-01');",
+         "out": "ERROR 1048 (23000): Column 'emp_name' cannot be null"
+        },
+        {
+         "stmt": "INSERT INTO Employees (emp_id, emp_name, hire_date, email)\nVALUES (113, 'Copy User', '2024-01-01', 'arun.kumar@corp.com');",
+         "out": "ERROR 1062 (23000): Duplicate entry 'arun.kumar@corp.com' for key 'Employees.email'"
+        },
+        {
+         "stmt": "INSERT INTO Departments (dept_id, dept_name) VALUES (60, 'HR');",
+         "out": "ERROR 1062 (23000): Duplicate entry 'HR' for key 'Departments.dept_name'"
+        }
+       ]
+      },
+      {
+       "width": "full",
+       "caption": "PRIMARY KEY and CHECK violations (errors expected)",
+       "db": "company_hr",
+       "sql": [
+        "INSERT INTO Departments VALUES (10, 'Legal', 'Pune');",
+        "INSERT INTO Employees (emp_id, emp_name, gender, hire_date) VALUES (113, 'Test', 'X', '2024-01-01');",
+        "INSERT INTO Employees (emp_id, emp_name, hire_date, salary) VALUES (113, 'Test', '2024-01-01', -5);"
+       ],
+       "statements": [
+        "INSERT INTO Departments VALUES (10, 'Legal', 'Pune');",
+        "INSERT INTO Employees (emp_id, emp_name, gender, hire_date) VALUES (113, 'Test', 'X', '2024-01-01');",
+        "INSERT INTO Employees (emp_id, emp_name, hire_date, salary) VALUES (113, 'Test', '2024-01-01', -5);"
+       ],
+       "results": [
+        {
+         "stmt": "INSERT INTO Departments VALUES (10, 'Legal', 'Pune');",
+         "out": "ERROR 1062 (23000): Duplicate entry '10' for key 'Departments.PRIMARY'"
+        },
+        {
+         "stmt": "INSERT INTO Employees (emp_id, emp_name, gender, hire_date) VALUES (113, 'Test', 'X', '2024-01-01');",
+         "out": "ERROR 3819 (HY000): Check constraint 'Employees_chk_1' is violated."
+        },
+        {
+         "stmt": "INSERT INTO Employees (emp_id, emp_name, hire_date, salary) VALUES (113, 'Test', '2024-01-01', -5);",
+         "out": "ERROR 3819 (HY000): Check constraint 'Employees_chk_2' is violated."
+        }
+       ]
+      },
+      {
+       "width": "full",
+       "caption": "FOREIGN KEY violations on the child and the parent table (errors expected)",
+       "db": "company_hr",
+       "sql": [
+        "INSERT INTO Employees (emp_id, emp_name, hire_date, dept_id) VALUES (113, 'Test', '2024-01-01', 999);",
+        "DELETE FROM Departments WHERE dept_id = 10;"
+       ],
+       "statements": [
+        "INSERT INTO Employees (emp_id, emp_name, hire_date, dept_id) VALUES (113, 'Test', '2024-01-01', 999);",
+        "DELETE FROM Departments WHERE dept_id = 10;"
+       ],
+       "results": [
+        {
+         "stmt": "INSERT INTO Employees (emp_id, emp_name, hire_date, dept_id) VALUES (113, 'Test', '2024-01-01', 999);",
+         "out": "ERROR 1452 (23000): Cannot add or update a child row: a foreign key constraint fails (`company_hr`.`Employees`, CONSTRAINT `Employees_ibfk_1` FOREIGN KEY (`dept_id`) REFERENCES `Departments` (`dept_id`))"
+        },
+        {
+         "stmt": "DELETE FROM Departments WHERE dept_id = 10;",
+         "out": "ERROR 1451 (23000): Cannot delete or update a parent row: a foreign key constraint fails (`company_hr`.`Employees`, CONSTRAINT `Employees_ibfk_1` FOREIGN KEY (`dept_id`) REFERENCES `Departments` (`dept_id`))"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "DEFAULT: location is filled in automatically",
+       "db": "company_hr",
+       "sql": [
+        "INSERT INTO Departments (dept_id, dept_name)",
+        "VALUES (60, 'Legal');",
+        "SELECT * FROM Departments WHERE dept_id = 60;",
+        "DELETE FROM Departments WHERE dept_id = 60;"
+       ],
+       "statements": [
+        "INSERT INTO Departments (dept_id, dept_name)\nVALUES (60, 'Legal');",
+        "SELECT * FROM Departments WHERE dept_id = 60;",
+        "DELETE FROM Departments WHERE dept_id = 60;"
+       ],
+       "results": [
+        {
+         "stmt": "INSERT INTO Departments (dept_id, dept_name)\nVALUES (60, 'Legal');",
+         "out": "Query OK, 1 row affected (0.01 sec)"
+        },
+        {
+         "stmt": "SELECT * FROM Departments WHERE dept_id = 60;",
+         "out": "+---------+-----------+----------+\n| dept_id | dept_name | location |\n+---------+-----------+----------+\n|      60 | Legal     | Chennai  |\n+---------+-----------+----------+\n1 row in set (0.00 sec)"
+        },
+        {
+         "stmt": "DELETE FROM Departments WHERE dept_id = 60;",
+         "out": "Query OK, 1 row affected (0.00 sec)"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Working with NULL values",
+     "note": "",
+     "blocks": [
+      {
+       "width": "half",
+       "caption": "Rows without commission (IS NULL)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, commission FROM Employees",
+        "WHERE commission IS NULL;"
+       ],
+       "statements": [
+        "SELECT emp_name, commission FROM Employees\nWHERE commission IS NULL;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, commission FROM Employees\nWHERE commission IS NULL;",
+         "out": "+---------------+------------+\n| emp_name      | commission |\n+---------------+------------+\n| arun kumar    |       NULL |\n| ROHAN VERMA   |       NULL |\n| sanjay Gupta  |       NULL |\n| Kiran Rao     |       NULL |\n| Vikram Singh  |       NULL |\n| Suresh Babu   |       NULL |\n| Lakshmi Menon |       NULL |\n+---------------+------------+\n7 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Rows with commission (IS NOT NULL)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, commission FROM Employees",
+        "WHERE commission IS NOT NULL;"
+       ],
+       "statements": [
+        "SELECT emp_name, commission FROM Employees\nWHERE commission IS NOT NULL;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, commission FROM Employees\nWHERE commission IS NOT NULL;",
+         "out": "+--------------+------------+\n| emp_name     | commission |\n+--------------+------------+\n| Divya Sharma |    3500.00 |\n| Priya Nair   |    5000.00 |\n| Meena Iyer   |    7000.00 |\n| Anita Desai  |    8500.00 |\n| Neha Joshi   |    2500.00 |\n+--------------+------------+\n5 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "= NULL never matches anything",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name FROM Employees",
+        "WHERE commission = NULL;"
+       ],
+       "statements": [
+        "SELECT emp_name FROM Employees\nWHERE commission = NULL;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name FROM Employees\nWHERE commission = NULL;",
+         "out": "Empty set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "full",
+       "caption": "Replace NULL with IFNULL and COALESCE",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, salary, commission,",
+        "       IFNULL(commission, 0)          AS comm_ifnull,",
+        "       salary + COALESCE(commission, 0) AS total_pay",
+        "FROM Employees WHERE dept_id IN (10, 20, 30);"
+       ],
+       "statements": [
+        "SELECT emp_name, salary, commission,\n       IFNULL(commission, 0)          AS comm_ifnull,\n       salary + COALESCE(commission, 0) AS total_pay\nFROM Employees WHERE dept_id IN (10, 20, 30);"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, salary, commission,\n       IFNULL(commission, 0)          AS comm_ifnull,\n       salary + COALESCE(commission, 0) AS total_pay\nFROM Employees WHERE dept_id IN (10, 20, 30);",
+         "out": "+--------------+----------+------------+-------------+-----------+\n| emp_name     | salary   | commission | comm_ifnull | total_pay |\n+--------------+----------+------------+-------------+-----------+\n| arun kumar   | 55000.00 |       NULL |        0.00 |  55000.00 |\n| Divya Sharma | 62000.00 |    3500.00 |     3500.00 |  65500.00 |\n| ROHAN VERMA  | 48000.00 |       NULL |        0.00 |  48000.00 |\n| Priya Nair   | 71000.00 |    5000.00 |     5000.00 |  76000.00 |\n| sanjay Gupta | 40000.00 |       NULL |        0.00 |  40000.00 |\n| Meena Iyer   | 85000.00 |    7000.00 |     7000.00 |  92000.00 |\n| Kiran Rao    | 53000.00 |       NULL |        0.00 |  53000.00 |\n+--------------+----------+------------+-------------+-----------+\n7 rows in set (0.00 sec)"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Wildcard filters with LIKE",
+     "note": "% matches any number of characters; _ matches exactly one character.",
+     "blocks": [
+      {
+       "width": "half",
+       "caption": "Names starting with A",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name FROM Employees",
+        "WHERE emp_name LIKE 'A%';"
+       ],
+       "statements": [
+        "SELECT emp_name FROM Employees\nWHERE emp_name LIKE 'A%';"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name FROM Employees\nWHERE emp_name LIKE 'A%';",
+         "out": "+-------------+\n| emp_name    |\n+-------------+\n| arun kumar  |\n| Anita Desai |\n+-------------+\n2 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Names containing 'sh'",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name FROM Employees",
+        "WHERE emp_name LIKE '%sh%';"
+       ],
+       "statements": [
+        "SELECT emp_name FROM Employees\nWHERE emp_name LIKE '%sh%';"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name FROM Employees\nWHERE emp_name LIKE '%sh%';",
+         "out": "+---------------+\n| emp_name      |\n+---------------+\n| Divya Sharma  |\n| Neha Joshi    |\n| Suresh Babu   |\n| Lakshmi Menon |\n+---------------+\n4 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Second letter is e (_ wildcard)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name FROM Employees",
+        "WHERE emp_name LIKE '_e%';"
+       ],
+       "statements": [
+        "SELECT emp_name FROM Employees\nWHERE emp_name LIKE '_e%';"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name FROM Employees\nWHERE emp_name LIKE '_e%';",
+         "out": "+------------+\n| emp_name   |\n+------------+\n| Meena Iyer |\n| Neha Joshi |\n+------------+\n2 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Five-letter first name followed by a space",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name FROM Employees",
+        "WHERE emp_name LIKE '_____ %';"
+       ],
+       "statements": [
+        "SELECT emp_name FROM Employees\nWHERE emp_name LIKE '_____ %';"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name FROM Employees\nWHERE emp_name LIKE '_____ %';",
+         "out": "+--------------+\n| emp_name     |\n+--------------+\n| Divya Sharma |\n| ROHAN VERMA  |\n| Priya Nair   |\n| Meena Iyer   |\n| Kiran Rao    |\n| Anita Desai  |\n+--------------+\n6 rows in set (0.00 sec)"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "IN, BETWEEN, LIMIT and comparison operators together",
+     "note": "",
+     "blocks": [
+      {
+       "width": "half",
+       "caption": "List membership (IN)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, dept_id FROM Employees",
+        "WHERE dept_id IN (10, 40);"
+       ],
+       "statements": [
+        "SELECT emp_name, dept_id FROM Employees\nWHERE dept_id IN (10, 40);"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, dept_id FROM Employees\nWHERE dept_id IN (10, 40);",
+         "out": "+--------------+---------+\n| emp_name     | dept_id |\n+--------------+---------+\n| arun kumar   |      10 |\n| Divya Sharma |      10 |\n| Anita Desai  |      40 |\n| Vikram Singh |      40 |\n+--------------+---------+\n4 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Inclusive numeric range (BETWEEN)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, salary FROM Employees",
+        "WHERE salary BETWEEN 50000 AND 65000;"
+       ],
+       "statements": [
+        "SELECT emp_name, salary FROM Employees\nWHERE salary BETWEEN 50000 AND 65000;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, salary FROM Employees\nWHERE salary BETWEEN 50000 AND 65000;",
+         "out": "+--------------+----------+\n| emp_name     | salary   |\n+--------------+----------+\n| arun kumar   | 55000.00 |\n| Divya Sharma | 62000.00 |\n| Kiran Rao    | 53000.00 |\n| Neha Joshi   | 58000.00 |\n| Suresh Babu  | 64000.00 |\n+--------------+----------+\n5 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Date range (BETWEEN)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, hire_date FROM Employees",
+        "WHERE hire_date BETWEEN '2020-01-01'",
+        "                    AND '2021-12-31';"
+       ],
+       "statements": [
+        "SELECT emp_name, hire_date FROM Employees\nWHERE hire_date BETWEEN '2020-01-01'\n                    AND '2021-12-31';"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, hire_date FROM Employees\nWHERE hire_date BETWEEN '2020-01-01'\n                    AND '2021-12-31';",
+         "out": "+--------------+------------+\n| emp_name     | hire_date  |\n+--------------+------------+\n| arun kumar   | 2021-06-01 |\n| Divya Sharma | 2020-03-15 |\n| Kiran Rao    | 2021-09-09 |\n| Neha Joshi   | 2020-07-07 |\n+--------------+------------+\n4 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "LIKE, BETWEEN, <> and LIMIT in one query",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, salary FROM Employees",
+        "WHERE emp_name LIKE '%a%'",
+        "  AND salary BETWEEN 40000 AND 70000",
+        "  AND dept_id <> 30",
+        "ORDER BY salary DESC LIMIT 3;"
+       ],
+       "statements": [
+        "SELECT emp_name, salary FROM Employees\nWHERE emp_name LIKE '%a%'\n  AND salary BETWEEN 40000 AND 70000\n  AND dept_id <> 30\nORDER BY salary DESC LIMIT 3;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, salary FROM Employees\nWHERE emp_name LIKE '%a%'\n  AND salary BETWEEN 40000 AND 70000\n  AND dept_id <> 30\nORDER BY salary DESC LIMIT 3;",
+         "out": "+--------------+----------+\n| emp_name     | salary   |\n+--------------+----------+\n| Suresh Babu  | 64000.00 |\n| Divya Sharma | 62000.00 |\n| Neha Joshi   | 58000.00 |\n+--------------+----------+\n3 rows in set (0.00 sec)"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Conversion: TO_DATE, TO_CHAR and TO_NUMBER",
+     "note": "These are Oracle names; MySQL uses STR_TO_DATE, DATE_FORMAT and CAST.",
+     "blocks": [
+      {
+       "width": "half",
+       "caption": "Text to date (STR_TO_DATE = TO_DATE)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT STR_TO_DATE('15-08-2026', '%d-%m-%Y')",
+        "         AS d1,",
+        "       STR_TO_DATE('Aug 15, 2026', '%b %d, %Y')",
+        "         AS d2;"
+       ],
+       "statements": [
+        "SELECT STR_TO_DATE('15-08-2026', '%d-%m-%Y')\n         AS d1,\n       STR_TO_DATE('Aug 15, 2026', '%b %d, %Y')\n         AS d2;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT STR_TO_DATE('15-08-2026', '%d-%m-%Y')\n         AS d1,\n       STR_TO_DATE('Aug 15, 2026', '%b %d, %Y')\n         AS d2;",
+         "out": "+------------+------------+\n| d1         | d2         |\n+------------+------------+\n| 2026-08-15 | 2026-08-15 |\n+------------+------------+\n1 row in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Text to number (CAST = TO_NUMBER)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT CAST('12345' AS UNSIGNED) + 5 AS n1,",
+        "       CAST('450.75' AS DECIMAL(6,2)) * 2 AS n2;"
+       ],
+       "statements": [
+        "SELECT CAST('12345' AS UNSIGNED) + 5 AS n1,\n       CAST('450.75' AS DECIMAL(6,2)) * 2 AS n2;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT CAST('12345' AS UNSIGNED) + 5 AS n1,\n       CAST('450.75' AS DECIMAL(6,2)) * 2 AS n2;",
+         "out": "+-------+--------+\n| n1    | n2     |\n+-------+--------+\n| 12350 | 901.50 |\n+-------+--------+\n1 row in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "full",
+       "caption": "Date to formatted text (DATE_FORMAT = TO_CHAR)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, DATE_FORMAT(hire_date, '%d/%m/%Y') AS dd_mm_yyyy,",
+        "       DATE_FORMAT(hire_date, '%D %M %Y, %W') AS in_words",
+        "FROM Employees WHERE dept_id = 10;"
+       ],
+       "statements": [
+        "SELECT emp_name, DATE_FORMAT(hire_date, '%d/%m/%Y') AS dd_mm_yyyy,\n       DATE_FORMAT(hire_date, '%D %M %Y, %W') AS in_words\nFROM Employees WHERE dept_id = 10;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, DATE_FORMAT(hire_date, '%d/%m/%Y') AS dd_mm_yyyy,\n       DATE_FORMAT(hire_date, '%D %M %Y, %W') AS in_words\nFROM Employees WHERE dept_id = 10;",
+         "out": "+--------------+------------+-------------------------+\n| emp_name     | dd_mm_yyyy | in_words                |\n+--------------+------------+-------------------------+\n| arun kumar   | 01/06/2021 | 1st June 2021, Tuesday  |\n| Divya Sharma | 15/03/2020 | 15th March 2020, Sunday |\n+--------------+------------+-------------------------+\n2 rows in set (0.00 sec)"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "num": 4,
+   "sections": [
+    {
+     "heading": "Operator precedence",
+     "note": "",
+     "blocks": [
+      {
+       "width": "half",
+       "caption": "Arithmetic: * before +, unless brackets are used",
+       "db": "company_hr",
+       "sql": [
+        "SELECT 10 + 5 * 2 AS without_brackets,",
+        "       (10 + 5) * 2 AS with_brackets;"
+       ],
+       "statements": [
+        "SELECT 10 + 5 * 2 AS without_brackets,\n       (10 + 5) * 2 AS with_brackets;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT 10 + 5 * 2 AS without_brackets,\n       (10 + 5) * 2 AS with_brackets;",
+         "out": "+------------------+---------------+\n| without_brackets | with_brackets |\n+------------------+---------------+\n|               20 |            30 |\n+------------------+---------------+\n1 row in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "full",
+       "caption": "Annual pay: commission * 12 is computed first unless bracketed",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, salary, commission,",
+        "       salary + commission * 12   AS without_brackets,",
+        "       (salary + commission) * 12 AS with_brackets",
+        "FROM Employees WHERE commission IS NOT NULL;"
+       ],
+       "statements": [
+        "SELECT emp_name, salary, commission,\n       salary + commission * 12   AS without_brackets,\n       (salary + commission) * 12 AS with_brackets\nFROM Employees WHERE commission IS NOT NULL;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, salary, commission,\n       salary + commission * 12   AS without_brackets,\n       (salary + commission) * 12 AS with_brackets\nFROM Employees WHERE commission IS NOT NULL;",
+         "out": "+--------------+----------+------------+------------------+---------------+\n| emp_name     | salary   | commission | without_brackets | with_brackets |\n+--------------+----------+------------+------------------+---------------+\n| Divya Sharma | 62000.00 |    3500.00 |        104000.00 |     786000.00 |\n| Priya Nair   | 71000.00 |    5000.00 |        131000.00 |     912000.00 |\n| Meena Iyer   | 85000.00 |    7000.00 |        169000.00 |    1104000.00 |\n| Anita Desai  | 91000.00 |    8500.00 |        193000.00 |    1194000.00 |\n| Neha Joshi   | 58000.00 |    2500.00 |         88000.00 |     726000.00 |\n+--------------+----------+------------+------------------+---------------+\n5 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "AND is evaluated before OR",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, dept_id, salary FROM Employees",
+        "WHERE dept_id = 10 OR dept_id = 20",
+        "  AND salary > 60000;"
+       ],
+       "statements": [
+        "SELECT emp_name, dept_id, salary FROM Employees\nWHERE dept_id = 10 OR dept_id = 20\n  AND salary > 60000;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, dept_id, salary FROM Employees\nWHERE dept_id = 10 OR dept_id = 20\n  AND salary > 60000;",
+         "out": "+--------------+---------+----------+\n| emp_name     | dept_id | salary   |\n+--------------+---------+----------+\n| arun kumar   |      10 | 55000.00 |\n| Divya Sharma |      10 | 62000.00 |\n| Priya Nair   |      20 | 71000.00 |\n+--------------+---------+----------+\n3 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Brackets change the meaning",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, dept_id, salary FROM Employees",
+        "WHERE (dept_id = 10 OR dept_id = 20)",
+        "  AND salary > 60000;"
+       ],
+       "statements": [
+        "SELECT emp_name, dept_id, salary FROM Employees\nWHERE (dept_id = 10 OR dept_id = 20)\n  AND salary > 60000;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, dept_id, salary FROM Employees\nWHERE (dept_id = 10 OR dept_id = 20)\n  AND salary > 60000;",
+         "out": "+--------------+---------+----------+\n| emp_name     | dept_id | salary   |\n+--------------+---------+----------+\n| Divya Sharma |      10 | 62000.00 |\n| Priya Nair   |      20 | 71000.00 |\n+--------------+---------+----------+\n2 rows in set (0.00 sec)"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Number functions: ROUND, TRUNCATE, FLOOR, CEIL",
+     "note": "",
+     "blocks": [
+      {
+       "width": "half",
+       "caption": "ROUND with positive, zero and negative places",
+       "db": "company_hr",
+       "sql": [
+        "SELECT ROUND(1234.5678, 2) AS r2,",
+        "       ROUND(1234.5678, 0) AS r0,",
+        "       ROUND(1234.5678, -2) AS r_neg2;"
+       ],
+       "statements": [
+        "SELECT ROUND(1234.5678, 2) AS r2,\n       ROUND(1234.5678, 0) AS r0,\n       ROUND(1234.5678, -2) AS r_neg2;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT ROUND(1234.5678, 2) AS r2,\n       ROUND(1234.5678, 0) AS r0,\n       ROUND(1234.5678, -2) AS r_neg2;",
+         "out": "+---------+------+--------+\n| r2      | r0   | r_neg2 |\n+---------+------+--------+\n| 1234.57 | 1235 |   1200 |\n+---------+------+--------+\n1 row in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "ROUND vs TRUNCATE (Oracle TRUNC)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT ROUND(45.678, 2)    AS round_val,",
+        "       TRUNCATE(45.678, 2) AS trunc_val,",
+        "       TRUNCATE(45.678, -1) AS trunc_neg;"
+       ],
+       "statements": [
+        "SELECT ROUND(45.678, 2)    AS round_val,\n       TRUNCATE(45.678, 2) AS trunc_val,\n       TRUNCATE(45.678, -1) AS trunc_neg;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT ROUND(45.678, 2)    AS round_val,\n       TRUNCATE(45.678, 2) AS trunc_val,\n       TRUNCATE(45.678, -1) AS trunc_neg;",
+         "out": "+-----------+-----------+-----------+\n| round_val | trunc_val | trunc_neg |\n+-----------+-----------+-----------+\n|     45.68 |     45.67 |        40 |\n+-----------+-----------+-----------+\n1 row in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "FLOOR and CEIL of positive and negative values",
+       "db": "company_hr",
+       "sql": [
+        "SELECT FLOOR(7.8) AS f1, CEIL(7.2) AS c1,",
+        "       FLOOR(-7.8) AS f2, CEIL(-7.2) AS c2;"
+       ],
+       "statements": [
+        "SELECT FLOOR(7.8) AS f1, CEIL(7.2) AS c1,\n       FLOOR(-7.8) AS f2, CEIL(-7.2) AS c2;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT FLOOR(7.8) AS f1, CEIL(7.2) AS c1,\n       FLOOR(-7.8) AS f2, CEIL(-7.2) AS c2;",
+         "out": "+----+----+----+----+\n| f1 | c1 | f2 | c2 |\n+----+----+----+----+\n|  7 |  8 | -8 | -7 |\n+----+----+----+----+\n1 row in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "full",
+       "caption": "Daily pay rounded and truncated; whole weeks worked (FLOOR)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, salary / 30 AS daily_pay, ROUND(salary / 30, 2) AS rounded,",
+        "       TRUNCATE(salary / 30, 2) AS truncated,",
+        "       FLOOR(DATEDIFF(CURDATE(), hire_date) / 7) AS weeks_worked",
+        "FROM Employees WHERE dept_id = 10;"
+       ],
+       "statements": [
+        "SELECT emp_name, salary / 30 AS daily_pay, ROUND(salary / 30, 2) AS rounded,\n       TRUNCATE(salary / 30, 2) AS truncated,\n       FLOOR(DATEDIFF(CURDATE(), hire_date) / 7) AS weeks_worked\nFROM Employees WHERE dept_id = 10;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, salary / 30 AS daily_pay, ROUND(salary / 30, 2) AS rounded,\n       TRUNCATE(salary / 30, 2) AS truncated,\n       FLOOR(DATEDIFF(CURDATE(), hire_date) / 7) AS weeks_worked\nFROM Employees WHERE dept_id = 10;",
+         "out": "+--------------+-------------+---------+-----------+--------------+\n| emp_name     | daily_pay   | rounded | truncated | weeks_worked |\n+--------------+-------------+---------+-----------+--------------+\n| arun kumar   | 1833.333333 | 1833.33 |   1833.33 |          285 |\n| Divya Sharma | 2066.666667 | 2066.67 |   2066.66 |          348 |\n+--------------+-------------+---------+-----------+--------------+\n2 rows in set (0.00 sec)"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "String functions",
+     "note": "",
+     "blocks": [
+      {
+       "width": "half",
+       "caption": "Changing case (UPPER, LOWER)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, UPPER(emp_name) AS upper_nm,",
+        "       LOWER(emp_name) AS lower_nm",
+        "FROM Employees WHERE dept_id = 20;"
+       ],
+       "statements": [
+        "SELECT emp_name, UPPER(emp_name) AS upper_nm,\n       LOWER(emp_name) AS lower_nm\nFROM Employees WHERE dept_id = 20;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, UPPER(emp_name) AS upper_nm,\n       LOWER(emp_name) AS lower_nm\nFROM Employees WHERE dept_id = 20;",
+         "out": "+--------------+--------------+--------------+\n| emp_name     | upper_nm     | lower_nm     |\n+--------------+--------------+--------------+\n| ROHAN VERMA  | ROHAN VERMA  | rohan verma  |\n| Priya Nair   | PRIYA NAIR   | priya nair   |\n| sanjay Gupta | SANJAY GUPTA | sanjay gupta |\n+--------------+--------------+--------------+\n3 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Position of a character (INSTR)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT email, INSTR(email, '@') AS at_pos",
+        "FROM Employees WHERE dept_id = 40;"
+       ],
+       "statements": [
+        "SELECT email, INSTR(email, '@') AS at_pos\nFROM Employees WHERE dept_id = 40;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT email, INSTR(email, '@') AS at_pos\nFROM Employees WHERE dept_id = 40;",
+         "out": "+-----------------------+--------+\n| email                 | at_pos |\n+-----------------------+--------+\n| anita.desai@corp.com  |     12 |\n| vikram.singh@corp.com |     13 |\n+-----------------------+--------+\n2 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "full",
+       "caption": "Splitting an email into username and domain (SUBSTR with INSTR)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT email,",
+        "       SUBSTR(email, 1, INSTR(email, '@') - 1) AS username,",
+        "       SUBSTR(email, INSTR(email, '@') + 1)    AS domain",
+        "FROM Employees WHERE dept_id IN (30, 50);"
+       ],
+       "statements": [
+        "SELECT email,\n       SUBSTR(email, 1, INSTR(email, '@') - 1) AS username,\n       SUBSTR(email, INSTR(email, '@') + 1)    AS domain\nFROM Employees WHERE dept_id IN (30, 50);"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT email,\n       SUBSTR(email, 1, INSTR(email, '@') - 1) AS username,\n       SUBSTR(email, INSTR(email, '@') + 1)    AS domain\nFROM Employees WHERE dept_id IN (30, 50);",
+         "out": "+----------------------+-------------+----------+\n| email                | username    | domain   |\n+----------------------+-------------+----------+\n| meena.iyer@corp.com  | meena.iyer  | corp.com |\n| kiran.rao@corp.com   | kiran.rao   | corp.com |\n| neha.joshi@corp.com  | neha.joshi  | corp.com |\n| suresh.babu@corp.com | suresh.babu | corp.com |\n+----------------------+-------------+----------+\n4 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "full",
+       "caption": "Removing spaces (LTRIM, RTRIM, TRIM) and checking with LENGTH",
+       "db": "company_hr",
+       "sql": [
+        "SELECT CONCAT('[', LTRIM('   SQL Lab   '), ']') AS ltrim_out,",
+        "       CONCAT('[', RTRIM('   SQL Lab   '), ']') AS rtrim_out,",
+        "       CONCAT('[', TRIM('   SQL Lab   '), ']')  AS trim_out,",
+        "       LENGTH('   SQL Lab   ') AS len_before, LENGTH(TRIM('   SQL Lab   ')) AS len_after;"
+       ],
+       "statements": [
+        "SELECT CONCAT('[', LTRIM('   SQL Lab   '), ']') AS ltrim_out,\n       CONCAT('[', RTRIM('   SQL Lab   '), ']') AS rtrim_out,\n       CONCAT('[', TRIM('   SQL Lab   '), ']')  AS trim_out,\n       LENGTH('   SQL Lab   ') AS len_before, LENGTH(TRIM('   SQL Lab   ')) AS len_after;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT CONCAT('[', LTRIM('   SQL Lab   '), ']') AS ltrim_out,\n       CONCAT('[', RTRIM('   SQL Lab   '), ']') AS rtrim_out,\n       CONCAT('[', TRIM('   SQL Lab   '), ']')  AS trim_out,\n       LENGTH('   SQL Lab   ') AS len_before, LENGTH(TRIM('   SQL Lab   ')) AS len_after;",
+         "out": "+--------------+--------------+-----------+------------+-----------+\n| ltrim_out    | rtrim_out    | trim_out  | len_before | len_after |\n+--------------+--------------+-----------+------------+-----------+\n| [SQL Lab   ] | [   SQL Lab] | [SQL Lab] |         13 |         7 |\n+--------------+--------------+-----------+------------+-----------+\n1 row in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "full",
+       "caption": "Joining text (CONCAT returns NULL if any part is NULL; CONCAT_WS skips NULLs)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT CONCAT(emp_name, ' earns Rs.', salary) AS label,",
+        "       CONCAT('Commission: ', commission) AS with_concat,",
+        "       CONCAT_WS(' | ', emp_name, commission, dept_id) AS with_concat_ws",
+        "FROM Employees WHERE dept_id = 10;"
+       ],
+       "statements": [
+        "SELECT CONCAT(emp_name, ' earns Rs.', salary) AS label,\n       CONCAT('Commission: ', commission) AS with_concat,\n       CONCAT_WS(' | ', emp_name, commission, dept_id) AS with_concat_ws\nFROM Employees WHERE dept_id = 10;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT CONCAT(emp_name, ' earns Rs.', salary) AS label,\n       CONCAT('Commission: ', commission) AS with_concat,\n       CONCAT_WS(' | ', emp_name, commission, dept_id) AS with_concat_ws\nFROM Employees WHERE dept_id = 10;",
+         "out": "+--------------------------------+---------------------+-----------------------------+\n| label                          | with_concat         | with_concat_ws              |\n+--------------------------------+---------------------+-----------------------------+\n| arun kumar earns Rs.55000.00   | NULL                | arun kumar | 10             |\n| Divya Sharma earns Rs.62000.00 | Commission: 3500.00 | Divya Sharma | 3500.00 | 10 |\n+--------------------------------+---------------------+-----------------------------+\n2 rows in set (0.00 sec)"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "num": 5,
+   "sections": [
+    {
+     "heading": "Date functions with examples",
+     "note": "",
+     "blocks": [
+      {
+       "width": "full",
+       "caption": "Probation end, first appraisal and retirement date (DATE_ADD)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, hire_date,",
+        "       DATE_ADD(hire_date, INTERVAL 90 DAY)   AS probation_end,",
+        "       DATE_ADD(hire_date, INTERVAL 6 MONTH)  AS first_appraisal,",
+        "       DATE_ADD(dob, INTERVAL 60 YEAR)        AS retirement",
+        "FROM Employees WHERE dept_id = 30;"
+       ],
+       "statements": [
+        "SELECT emp_name, hire_date,\n       DATE_ADD(hire_date, INTERVAL 90 DAY)   AS probation_end,\n       DATE_ADD(hire_date, INTERVAL 6 MONTH)  AS first_appraisal,\n       DATE_ADD(dob, INTERVAL 60 YEAR)        AS retirement\nFROM Employees WHERE dept_id = 30;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, hire_date,\n       DATE_ADD(hire_date, INTERVAL 90 DAY)   AS probation_end,\n       DATE_ADD(hire_date, INTERVAL 6 MONTH)  AS first_appraisal,\n       DATE_ADD(dob, INTERVAL 60 YEAR)        AS retirement\nFROM Employees WHERE dept_id = 30;",
+         "out": "+------------+------------+---------------+-----------------+------------+\n| emp_name   | hire_date  | probation_end | first_appraisal | retirement |\n+------------+------------+---------------+-----------------+------------+\n| Meena Iyer | 2018-11-21 | 2019-02-19    | 2019-05-21      | 2055-09-05 |\n| Kiran Rao  | 2021-09-09 | 2021-12-08    | 2022-03-09      | 2058-12-01 |\n+------------+------------+---------------+-----------------+------------+\n2 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "full",
+       "caption": "First salary date, age and experience (LAST_DAY, TIMESTAMPDIFF)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, dob, hire_date,",
+        "       LAST_DAY(hire_date)                       AS first_salary_on,",
+        "       TIMESTAMPDIFF(YEAR, dob, CURDATE())       AS age,",
+        "       TIMESTAMPDIFF(MONTH, hire_date, CURDATE()) AS months_exp",
+        "FROM Employees WHERE dept_id = 40;"
+       ],
+       "statements": [
+        "SELECT emp_name, dob, hire_date,\n       LAST_DAY(hire_date)                       AS first_salary_on,\n       TIMESTAMPDIFF(YEAR, dob, CURDATE())       AS age,\n       TIMESTAMPDIFF(MONTH, hire_date, CURDATE()) AS months_exp\nFROM Employees WHERE dept_id = 40;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, dob, hire_date,\n       LAST_DAY(hire_date)                       AS first_salary_on,\n       TIMESTAMPDIFF(YEAR, dob, CURDATE())       AS age,\n       TIMESTAMPDIFF(MONTH, hire_date, CURDATE()) AS months_exp\nFROM Employees WHERE dept_id = 40;",
+         "out": "+--------------+------------+------------+-----------------+------+------------+\n| emp_name     | dob        | hire_date  | first_salary_on | age  | months_exp |\n+--------------+------------+------------+-----------------+------+------------+\n| Anita Desai  | 1994-04-22 | 2017-05-30 | 2017-05-31      |   32 |        113 |\n| Vikram Singh | 1999-08-08 | 2022-01-14 | 2022-01-31      |   27 |         58 |\n+--------------+------------+------------+-----------------+------+------------+\n2 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Hired in the last five years (DATE_SUB)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, hire_date FROM Employees",
+        "WHERE hire_date >",
+        "      DATE_SUB(CURDATE(), INTERVAL 5 YEAR);"
+       ],
+       "statements": [
+        "SELECT emp_name, hire_date FROM Employees\nWHERE hire_date >\n      DATE_SUB(CURDATE(), INTERVAL 5 YEAR);"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, hire_date FROM Employees\nWHERE hire_date >\n      DATE_SUB(CURDATE(), INTERVAL 5 YEAR);",
+         "out": "+---------------+------------+\n| emp_name      | hire_date  |\n+---------------+------------+\n| ROHAN VERMA   | 2022-08-19 |\n| sanjay Gupta  | 2023-02-01 |\n| Vikram Singh  | 2022-01-14 |\n| Lakshmi Menon | 2023-06-20 |\n+---------------+------------+\n4 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Joined on a weekend (DAYOFWEEK: 1 = Sun)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, hire_date,",
+        "       DAYNAME(hire_date) AS day_name",
+        "FROM Employees",
+        "WHERE DAYOFWEEK(hire_date) IN (1, 7);"
+       ],
+       "statements": [
+        "SELECT emp_name, hire_date,\n       DAYNAME(hire_date) AS day_name\nFROM Employees\nWHERE DAYOFWEEK(hire_date) IN (1, 7);"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, hire_date,\n       DAYNAME(hire_date) AS day_name\nFROM Employees\nWHERE DAYOFWEEK(hire_date) IN (1, 7);",
+         "out": "+--------------+------------+----------+\n| emp_name     | hire_date  | day_name |\n+--------------+------------+----------+\n| Divya Sharma | 2020-03-15 | Sunday   |\n+--------------+------------+----------+\n1 row in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "full",
+       "caption": "Quarter, weekday number and day of year (EXTRACT, WEEKDAY, DAYOFYEAR)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, hire_date, EXTRACT(QUARTER FROM hire_date) AS qtr,",
+        "       WEEKDAY(hire_date) AS weekday_no, DAYOFYEAR(hire_date) AS day_of_year",
+        "FROM Employees WHERE dept_id = 50;"
+       ],
+       "statements": [
+        "SELECT emp_name, hire_date, EXTRACT(QUARTER FROM hire_date) AS qtr,\n       WEEKDAY(hire_date) AS weekday_no, DAYOFYEAR(hire_date) AS day_of_year\nFROM Employees WHERE dept_id = 50;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, hire_date, EXTRACT(QUARTER FROM hire_date) AS qtr,\n       WEEKDAY(hire_date) AS weekday_no, DAYOFYEAR(hire_date) AS day_of_year\nFROM Employees WHERE dept_id = 50;",
+         "out": "+-------------+------------+------+------------+-------------+\n| emp_name    | hire_date  | qtr  | weekday_no | day_of_year |\n+-------------+------------+------+------------+-------------+\n| Neha Joshi  | 2020-07-07 |    3 |          1 |         189 |\n| Suresh Babu | 2019-12-12 |    4 |          3 |         346 |\n+-------------+------------+------+------------+-------------+\n2 rows in set (0.00 sec)"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Conditional statements: CASE, IF, IFNULL and NULLIF",
+     "note": "",
+     "blocks": [
+      {
+       "width": "full",
+       "caption": "Searched CASE: salary band",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, salary,",
+        "       CASE WHEN salary >= 80000 THEN 'High'",
+        "            WHEN salary >= 55000 THEN 'Medium'",
+        "            ELSE 'Entry' END AS salary_band",
+        "FROM Employees ORDER BY salary DESC;"
+       ],
+       "statements": [
+        "SELECT emp_name, salary,\n       CASE WHEN salary >= 80000 THEN 'High'\n            WHEN salary >= 55000 THEN 'Medium'\n            ELSE 'Entry' END AS salary_band\nFROM Employees ORDER BY salary DESC;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, salary,\n       CASE WHEN salary >= 80000 THEN 'High'\n            WHEN salary >= 55000 THEN 'Medium'\n            ELSE 'Entry' END AS salary_band\nFROM Employees ORDER BY salary DESC;",
+         "out": "+---------------+----------+-------------+\n| emp_name      | salary   | salary_band |\n+---------------+----------+-------------+\n| Anita Desai   | 91000.00 | High        |\n| Meena Iyer    | 85000.00 | High        |\n| Priya Nair    | 71000.00 | Medium      |\n| Suresh Babu   | 64000.00 | Medium      |\n| Divya Sharma  | 62000.00 | Medium      |\n| Neha Joshi    | 58000.00 | Medium      |\n| arun kumar    | 55000.00 | Medium      |\n| Kiran Rao     | 53000.00 | Entry       |\n| ROHAN VERMA   | 48000.00 | Entry       |\n| Vikram Singh  | 46000.00 | Entry       |\n| sanjay Gupta  | 40000.00 | Entry       |\n| Lakshmi Menon | 39000.00 | Entry       |\n+---------------+----------+-------------+\n12 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Simple CASE: decode gender codes",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name,",
+        "       CASE gender WHEN 'M' THEN 'Male'",
+        "                   WHEN 'F' THEN 'Female'",
+        "       END AS gender_text",
+        "FROM Employees WHERE dept_id = 50;"
+       ],
+       "statements": [
+        "SELECT emp_name,\n       CASE gender WHEN 'M' THEN 'Male'\n                   WHEN 'F' THEN 'Female'\n       END AS gender_text\nFROM Employees WHERE dept_id = 50;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name,\n       CASE gender WHEN 'M' THEN 'Male'\n                   WHEN 'F' THEN 'Female'\n       END AS gender_text\nFROM Employees WHERE dept_id = 50;",
+         "out": "+-------------+-------------+\n| emp_name    | gender_text |\n+-------------+-------------+\n| Neha Joshi  | Female      |\n| Suresh Babu | Male        |\n+-------------+-------------+\n2 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Department-wise bonus percentage",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, dept_id,",
+        "       CASE dept_id WHEN 10 THEN 10",
+        "                    WHEN 20 THEN 8",
+        "                    ELSE 5 END AS bonus_pct",
+        "FROM Employees WHERE dept_id <= 30;"
+       ],
+       "statements": [
+        "SELECT emp_name, dept_id,\n       CASE dept_id WHEN 10 THEN 10\n                    WHEN 20 THEN 8\n                    ELSE 5 END AS bonus_pct\nFROM Employees WHERE dept_id <= 30;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, dept_id,\n       CASE dept_id WHEN 10 THEN 10\n                    WHEN 20 THEN 8\n                    ELSE 5 END AS bonus_pct\nFROM Employees WHERE dept_id <= 30;",
+         "out": "+--------------+---------+-----------+\n| emp_name     | dept_id | bonus_pct |\n+--------------+---------+-----------+\n| arun kumar   |      10 |        10 |\n| Divya Sharma |      10 |        10 |\n| ROHAN VERMA  |      20 |         8 |\n| Priya Nair   |      20 |         8 |\n| sanjay Gupta |      20 |         8 |\n| Meena Iyer   |      30 |         5 |\n| Kiran Rao    |      30 |         5 |\n+--------------+---------+-----------+\n7 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "IF: does the employee earn commission?",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name,",
+        "       IF(commission IS NULL, 'No', 'Yes')",
+        "         AS earns_commission",
+        "FROM Employees WHERE dept_id IN (10, 20);"
+       ],
+       "statements": [
+        "SELECT emp_name,\n       IF(commission IS NULL, 'No', 'Yes')\n         AS earns_commission\nFROM Employees WHERE dept_id IN (10, 20);"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name,\n       IF(commission IS NULL, 'No', 'Yes')\n         AS earns_commission\nFROM Employees WHERE dept_id IN (10, 20);",
+         "out": "+--------------+------------------+\n| emp_name     | earns_commission |\n+--------------+------------------+\n| arun kumar   | No               |\n| Divya Sharma | Yes              |\n| ROHAN VERMA  | No               |\n| Priya Nair   | Yes              |\n| sanjay Gupta | No               |\n+--------------+------------------+\n5 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "IF: 5% increment only below 50000",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, salary,",
+        "       IF(salary < 50000, salary * 1.05, salary)",
+        "         AS new_salary",
+        "FROM Employees WHERE dept_id IN (20, 40);"
+       ],
+       "statements": [
+        "SELECT emp_name, salary,\n       IF(salary < 50000, salary * 1.05, salary)\n         AS new_salary\nFROM Employees WHERE dept_id IN (20, 40);"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, salary,\n       IF(salary < 50000, salary * 1.05, salary)\n         AS new_salary\nFROM Employees WHERE dept_id IN (20, 40);",
+         "out": "+--------------+----------+------------+\n| emp_name     | salary   | new_salary |\n+--------------+----------+------------+\n| ROHAN VERMA  | 48000.00 | 50400.0000 |\n| Priya Nair   | 71000.00 |   71000.00 |\n| sanjay Gupta | 40000.00 | 42000.0000 |\n| Anita Desai  | 91000.00 |   91000.00 |\n| Vikram Singh | 46000.00 | 48300.0000 |\n+--------------+----------+------------+\n5 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "IFNULL: employee without a department",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name,",
+        "       IFNULL(dept_id, 'Not Assigned') AS dept",
+        "FROM Employees WHERE emp_id >= 110;"
+       ],
+       "statements": [
+        "SELECT emp_name,\n       IFNULL(dept_id, 'Not Assigned') AS dept\nFROM Employees WHERE emp_id >= 110;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name,\n       IFNULL(dept_id, 'Not Assigned') AS dept\nFROM Employees WHERE emp_id >= 110;",
+         "out": "+---------------+--------------+\n| emp_name      | dept         |\n+---------------+--------------+\n| Neha Joshi    | 50           |\n| Suresh Babu   | 50           |\n| Lakshmi Menon | Not Assigned |\n+---------------+--------------+\n3 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "NULLIF avoids division by zero",
+       "db": "company_hr",
+       "sql": [
+        "SELECT NULLIF(5, 5) AS same, NULLIF(5, 3) AS diff,",
+        "       100 / NULLIF(0, 0) AS safe_div;"
+       ],
+       "statements": [
+        "SELECT NULLIF(5, 5) AS same, NULLIF(5, 3) AS diff,\n       100 / NULLIF(0, 0) AS safe_div;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT NULLIF(5, 5) AS same, NULLIF(5, 3) AS diff,\n       100 / NULLIF(0, 0) AS safe_div;",
+         "out": "+------+------+----------+\n| same | diff | safe_div |\n+------+------+----------+\n| NULL |    5 |     NULL |\n+------+------+----------+\n1 row in set (0.00 sec)"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "BIN, CAST and COALESCE",
+     "note": "",
+     "blocks": [
+      {
+       "width": "half",
+       "caption": "Binary form of numbers (BIN)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT dept_id, BIN(dept_id) AS dept_bin",
+        "FROM Departments;"
+       ],
+       "statements": [
+        "SELECT dept_id, BIN(dept_id) AS dept_bin\nFROM Departments;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT dept_id, BIN(dept_id) AS dept_bin\nFROM Departments;",
+         "out": "+---------+----------+\n| dept_id | dept_bin |\n+---------+----------+\n|      10 | 1010     |\n|      20 | 10100    |\n|      40 | 101000   |\n|      30 | 11110    |\n|      50 | 110010   |\n+---------+----------+\n5 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Type conversion with CAST",
+       "db": "company_hr",
+       "sql": [
+        "SELECT CAST(91000.00 AS SIGNED) AS to_int,",
+        "       CAST(91000.00 AS CHAR) AS to_text,",
+        "       CAST('2026-08-14' AS DATE) AS to_date;"
+       ],
+       "statements": [
+        "SELECT CAST(91000.00 AS SIGNED) AS to_int,\n       CAST(91000.00 AS CHAR) AS to_text,\n       CAST('2026-08-14' AS DATE) AS to_date;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT CAST(91000.00 AS SIGNED) AS to_int,\n       CAST(91000.00 AS CHAR) AS to_text,\n       CAST('2026-08-14' AS DATE) AS to_date;",
+         "out": "+--------+----------+------------+\n| to_int | to_text  | to_date    |\n+--------+----------+------------+\n|  91000 | 91000.00 | 2026-08-14 |\n+--------+----------+------------+\n1 row in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "full",
+       "caption": "COALESCE: first non-NULL value in a list",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, COALESCE(commission, 0) AS commission,",
+        "       COALESCE(NULL, commission, dept_id, 'none') AS first_non_null",
+        "FROM Employees WHERE emp_id IN (102, 103, 112);"
+       ],
+       "statements": [
+        "SELECT emp_name, COALESCE(commission, 0) AS commission,\n       COALESCE(NULL, commission, dept_id, 'none') AS first_non_null\nFROM Employees WHERE emp_id IN (102, 103, 112);"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, COALESCE(commission, 0) AS commission,\n       COALESCE(NULL, commission, dept_id, 'none') AS first_non_null\nFROM Employees WHERE emp_id IN (102, 103, 112);",
+         "out": "+---------------+------------+----------------+\n| emp_name      | commission | first_non_null |\n+---------------+------------+----------------+\n| Divya Sharma  |    3500.00 | 3500.00        |\n| ROHAN VERMA   |       0.00 | 20             |\n| Lakshmi Menon |       0.00 | none           |\n+---------------+------------+----------------+\n3 rows in set (0.00 sec)"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Sorting with ORDER BY",
+     "note": "",
+     "blocks": [
+      {
+       "width": "half",
+       "caption": "Ascending (default) by salary",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, salary FROM Employees",
+        "WHERE dept_id IN (10, 20)",
+        "ORDER BY salary;"
+       ],
+       "statements": [
+        "SELECT emp_name, salary FROM Employees\nWHERE dept_id IN (10, 20)\nORDER BY salary;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, salary FROM Employees\nWHERE dept_id IN (10, 20)\nORDER BY salary;",
+         "out": "+--------------+----------+\n| emp_name     | salary   |\n+--------------+----------+\n| sanjay Gupta | 40000.00 |\n| ROHAN VERMA  | 48000.00 |\n| arun kumar   | 55000.00 |\n| Divya Sharma | 62000.00 |\n| Priya Nair   | 71000.00 |\n+--------------+----------+\n5 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Descending: most recently hired first",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, hire_date FROM Employees",
+        "ORDER BY hire_date DESC LIMIT 5;"
+       ],
+       "statements": [
+        "SELECT emp_name, hire_date FROM Employees\nORDER BY hire_date DESC LIMIT 5;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, hire_date FROM Employees\nORDER BY hire_date DESC LIMIT 5;",
+         "out": "+---------------+------------+\n| emp_name      | hire_date  |\n+---------------+------------+\n| Lakshmi Menon | 2023-06-20 |\n| sanjay Gupta  | 2023-02-01 |\n| ROHAN VERMA   | 2022-08-19 |\n| Vikram Singh  | 2022-01-14 |\n| Kiran Rao     | 2021-09-09 |\n+---------------+------------+\n5 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Two columns: department ASC, salary DESC",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, dept_id, salary",
+        "FROM Employees",
+        "ORDER BY dept_id ASC, salary DESC;"
+       ],
+       "statements": [
+        "SELECT emp_name, dept_id, salary\nFROM Employees\nORDER BY dept_id ASC, salary DESC;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, dept_id, salary\nFROM Employees\nORDER BY dept_id ASC, salary DESC;",
+         "out": "+---------------+---------+----------+\n| emp_name      | dept_id | salary   |\n+---------------+---------+----------+\n| Lakshmi Menon |    NULL | 39000.00 |\n| Divya Sharma  |      10 | 62000.00 |\n| arun kumar    |      10 | 55000.00 |\n| Priya Nair    |      20 | 71000.00 |\n| ROHAN VERMA   |      20 | 48000.00 |\n| sanjay Gupta  |      20 | 40000.00 |\n| Meena Iyer    |      30 | 85000.00 |\n| Kiran Rao     |      30 | 53000.00 |\n| Anita Desai   |      40 | 91000.00 |\n| Vikram Singh  |      40 | 46000.00 |\n| Suresh Babu   |      50 | 64000.00 |\n| Neha Joshi    |      50 | 58000.00 |\n+---------------+---------+----------+\n12 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "By a computed alias and by column position",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, dept_id,",
+        "       salary * 12 AS annual",
+        "FROM Employees WHERE dept_id >= 40",
+        "ORDER BY annual DESC;",
+        "SELECT emp_name, dept_id, salary",
+        "FROM Employees WHERE dept_id = 50",
+        "ORDER BY 3;"
+       ],
+       "statements": [
+        "SELECT emp_name, dept_id,\n       salary * 12 AS annual\nFROM Employees WHERE dept_id >= 40\nORDER BY annual DESC;",
+        "SELECT emp_name, dept_id, salary\nFROM Employees WHERE dept_id = 50\nORDER BY 3;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, dept_id,\n       salary * 12 AS annual\nFROM Employees WHERE dept_id >= 40\nORDER BY annual DESC;",
+         "out": "+--------------+---------+------------+\n| emp_name     | dept_id | annual     |\n+--------------+---------+------------+\n| Anita Desai  |      40 | 1092000.00 |\n| Suresh Babu  |      50 |  768000.00 |\n| Neha Joshi   |      50 |  696000.00 |\n| Vikram Singh |      40 |  552000.00 |\n+--------------+---------+------------+\n4 rows in set (0.00 sec)"
+        },
+        {
+         "stmt": "SELECT emp_name, dept_id, salary\nFROM Employees WHERE dept_id = 50\nORDER BY 3;",
+         "out": "+-------------+---------+----------+\n| emp_name    | dept_id | salary   |\n+-------------+---------+----------+\n| Neha Joshi  |      50 | 58000.00 |\n| Suresh Babu |      50 | 64000.00 |\n+-------------+---------+----------+\n2 rows in set (0.00 sec)"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "num": 6,
+   "sections": [
+    {
+     "heading": "Group (aggregate) functions",
+     "note": "",
+     "blocks": [
+      {
+       "width": "half",
+       "caption": "Three forms of COUNT",
+       "db": "company_hr",
+       "sql": [
+        "SELECT COUNT(*) AS all_rows,",
+        "       COUNT(commission) AS with_comm,",
+        "       COUNT(DISTINCT dept_id) AS depts",
+        "FROM Employees;"
+       ],
+       "statements": [
+        "SELECT COUNT(*) AS all_rows,\n       COUNT(commission) AS with_comm,\n       COUNT(DISTINCT dept_id) AS depts\nFROM Employees;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT COUNT(*) AS all_rows,\n       COUNT(commission) AS with_comm,\n       COUNT(DISTINCT dept_id) AS depts\nFROM Employees;",
+         "out": "+----------+-----------+-------+\n| all_rows | with_comm | depts |\n+----------+-----------+-------+\n|       12 |         5 |     5 |\n+----------+-----------+-------+\n1 row in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Total and average salary (SUM, AVG)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT SUM(salary) AS total_salary,",
+        "       AVG(salary) AS avg_salary",
+        "FROM Employees;"
+       ],
+       "statements": [
+        "SELECT SUM(salary) AS total_salary,\n       AVG(salary) AS avg_salary\nFROM Employees;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT SUM(salary) AS total_salary,\n       AVG(salary) AS avg_salary\nFROM Employees;",
+         "out": "+--------------+--------------+\n| total_salary | avg_salary   |\n+--------------+--------------+\n|    712000.00 | 59333.333333 |\n+--------------+--------------+\n1 row in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "AVG ignores NULLs",
+       "db": "company_hr",
+       "sql": [
+        "SELECT AVG(commission) AS avg_earners,",
+        "       AVG(IFNULL(commission, 0)) AS avg_all",
+        "FROM Employees;"
+       ],
+       "statements": [
+        "SELECT AVG(commission) AS avg_earners,\n       AVG(IFNULL(commission, 0)) AS avg_all\nFROM Employees;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT AVG(commission) AS avg_earners,\n       AVG(IFNULL(commission, 0)) AS avg_all\nFROM Employees;",
+         "out": "+-------------+-------------+\n| avg_earners | avg_all     |\n+-------------+-------------+\n| 5300.000000 | 2208.333333 |\n+-------------+-------------+\n1 row in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Highest, lowest and the gap (MAX, MIN)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT MAX(salary) AS highest,",
+        "       MIN(salary) AS lowest,",
+        "       MAX(salary) - MIN(salary) AS gap",
+        "FROM Employees;"
+       ],
+       "statements": [
+        "SELECT MAX(salary) AS highest,\n       MIN(salary) AS lowest,\n       MAX(salary) - MIN(salary) AS gap\nFROM Employees;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT MAX(salary) AS highest,\n       MIN(salary) AS lowest,\n       MAX(salary) - MIN(salary) AS gap\nFROM Employees;",
+         "out": "+----------+----------+----------+\n| highest  | lowest   | gap      |\n+----------+----------+----------+\n| 91000.00 | 39000.00 | 52000.00 |\n+----------+----------+----------+\n1 row in set (0.00 sec)"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "GROUP BY (without HAVING)",
+     "note": "",
+     "blocks": [
+      {
+       "width": "half",
+       "caption": "Employees per department (NULL forms its own group)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT dept_id, COUNT(*) AS emp_count",
+        "FROM Employees GROUP BY dept_id;"
+       ],
+       "statements": [
+        "SELECT dept_id, COUNT(*) AS emp_count\nFROM Employees GROUP BY dept_id;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT dept_id, COUNT(*) AS emp_count\nFROM Employees GROUP BY dept_id;",
+         "out": "+---------+-----------+\n| dept_id | emp_count |\n+---------+-----------+\n|    NULL |         1 |\n|      10 |         2 |\n|      20 |         3 |\n|      30 |         2 |\n|      40 |         2 |\n|      50 |         2 |\n+---------+-----------+\n6 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "full",
+       "caption": "Salary statistics per department",
+       "db": "company_hr",
+       "sql": [
+        "SELECT dept_id, SUM(salary) AS total, ROUND(AVG(salary), 2) AS average,",
+        "       MAX(salary) AS highest, MIN(salary) AS lowest",
+        "FROM Employees GROUP BY dept_id;"
+       ],
+       "statements": [
+        "SELECT dept_id, SUM(salary) AS total, ROUND(AVG(salary), 2) AS average,\n       MAX(salary) AS highest, MIN(salary) AS lowest\nFROM Employees GROUP BY dept_id;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT dept_id, SUM(salary) AS total, ROUND(AVG(salary), 2) AS average,\n       MAX(salary) AS highest, MIN(salary) AS lowest\nFROM Employees GROUP BY dept_id;",
+         "out": "+---------+-----------+----------+----------+----------+\n| dept_id | total     | average  | highest  | lowest   |\n+---------+-----------+----------+----------+----------+\n|    NULL |  39000.00 | 39000.00 | 39000.00 | 39000.00 |\n|      10 | 117000.00 | 58500.00 | 62000.00 | 55000.00 |\n|      20 | 159000.00 | 53000.00 | 71000.00 | 40000.00 |\n|      30 | 138000.00 | 69000.00 | 85000.00 | 53000.00 |\n|      40 | 137000.00 | 68500.00 | 91000.00 | 46000.00 |\n|      50 | 122000.00 | 61000.00 | 64000.00 | 58000.00 |\n+---------+-----------+----------+----------+----------+\n6 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Grouping by two columns",
+       "db": "company_hr",
+       "sql": [
+        "SELECT dept_id, gender, COUNT(*) AS cnt",
+        "FROM Employees WHERE dept_id <= 30",
+        "GROUP BY dept_id, gender;"
+       ],
+       "statements": [
+        "SELECT dept_id, gender, COUNT(*) AS cnt\nFROM Employees WHERE dept_id <= 30\nGROUP BY dept_id, gender;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT dept_id, gender, COUNT(*) AS cnt\nFROM Employees WHERE dept_id <= 30\nGROUP BY dept_id, gender;",
+         "out": "+---------+--------+-----+\n| dept_id | gender | cnt |\n+---------+--------+-----+\n|      10 | M      |   1 |\n|      10 | F      |   1 |\n|      20 | M      |   2 |\n|      20 | F      |   1 |\n|      30 | F      |   1 |\n|      30 | M      |   1 |\n+---------+--------+-----+\n6 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Grouping by an expression (year of hiring)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT YEAR(hire_date) AS hire_year,",
+        "       COUNT(*) AS hires",
+        "FROM Employees",
+        "GROUP BY YEAR(hire_date) ORDER BY hire_year;"
+       ],
+       "statements": [
+        "SELECT YEAR(hire_date) AS hire_year,\n       COUNT(*) AS hires\nFROM Employees\nGROUP BY YEAR(hire_date) ORDER BY hire_year;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT YEAR(hire_date) AS hire_year,\n       COUNT(*) AS hires\nFROM Employees\nGROUP BY YEAR(hire_date) ORDER BY hire_year;",
+         "out": "+-----------+-------+\n| hire_year | hires |\n+-----------+-------+\n|      2017 |     1 |\n|      2018 |     1 |\n|      2019 |     2 |\n|      2020 |     2 |\n|      2021 |     2 |\n|      2022 |     2 |\n|      2023 |     2 |\n+-----------+-------+\n7 rows in set (0.00 sec)"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "GROUP BY with HAVING",
+     "note": "",
+     "blocks": [
+      {
+       "width": "half",
+       "caption": "Departments with more than two employees",
+       "db": "company_hr",
+       "sql": [
+        "SELECT dept_id, COUNT(*) AS emp_count",
+        "FROM Employees GROUP BY dept_id",
+        "HAVING COUNT(*) > 2;"
+       ],
+       "statements": [
+        "SELECT dept_id, COUNT(*) AS emp_count\nFROM Employees GROUP BY dept_id\nHAVING COUNT(*) > 2;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT dept_id, COUNT(*) AS emp_count\nFROM Employees GROUP BY dept_id\nHAVING COUNT(*) > 2;",
+         "out": "+---------+-----------+\n| dept_id | emp_count |\n+---------+-----------+\n|      20 |         3 |\n+---------+-----------+\n1 row in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Departments whose average salary is above 60000",
+       "db": "company_hr",
+       "sql": [
+        "SELECT dept_id, AVG(salary) AS avg_sal",
+        "FROM Employees GROUP BY dept_id",
+        "HAVING AVG(salary) > 60000;"
+       ],
+       "statements": [
+        "SELECT dept_id, AVG(salary) AS avg_sal\nFROM Employees GROUP BY dept_id\nHAVING AVG(salary) > 60000;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT dept_id, AVG(salary) AS avg_sal\nFROM Employees GROUP BY dept_id\nHAVING AVG(salary) > 60000;",
+         "out": "+---------+--------------+\n| dept_id | avg_sal      |\n+---------+--------------+\n|      30 | 69000.000000 |\n|      40 | 68500.000000 |\n|      50 | 61000.000000 |\n+---------+--------------+\n3 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Two group conditions in HAVING",
+       "db": "company_hr",
+       "sql": [
+        "SELECT dept_id, SUM(salary) AS bill,",
+        "       MAX(salary) AS top",
+        "FROM Employees GROUP BY dept_id",
+        "HAVING SUM(salary) > 100000",
+        "   AND MAX(salary) > 70000;"
+       ],
+       "statements": [
+        "SELECT dept_id, SUM(salary) AS bill,\n       MAX(salary) AS top\nFROM Employees GROUP BY dept_id\nHAVING SUM(salary) > 100000\n   AND MAX(salary) > 70000;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT dept_id, SUM(salary) AS bill,\n       MAX(salary) AS top\nFROM Employees GROUP BY dept_id\nHAVING SUM(salary) > 100000\n   AND MAX(salary) > 70000;",
+         "out": "+---------+-----------+----------+\n| dept_id | bill      | top      |\n+---------+-----------+----------+\n|      20 | 159000.00 | 71000.00 |\n|      30 | 138000.00 | 85000.00 |\n|      40 | 137000.00 | 91000.00 |\n+---------+-----------+----------+\n3 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "HAVING without GROUP BY (whole table is one group)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT COUNT(*) AS n, AVG(salary) AS avg_sal",
+        "FROM Employees",
+        "HAVING AVG(salary) > 50000;"
+       ],
+       "statements": [
+        "SELECT COUNT(*) AS n, AVG(salary) AS avg_sal\nFROM Employees\nHAVING AVG(salary) > 50000;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT COUNT(*) AS n, AVG(salary) AS avg_sal\nFROM Employees\nHAVING AVG(salary) > 50000;",
+         "out": "+----+--------------+\n| n  | avg_sal      |\n+----+--------------+\n| 12 | 59333.333333 |\n+----+--------------+\n1 row in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "A group function in WHERE (error expected)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT dept_id FROM Employees",
+        "WHERE AVG(salary) > 60000",
+        "GROUP BY dept_id;"
+       ],
+       "statements": [
+        "SELECT dept_id FROM Employees\nWHERE AVG(salary) > 60000\nGROUP BY dept_id;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT dept_id FROM Employees\nWHERE AVG(salary) > 60000\nGROUP BY dept_id;",
+         "out": "ERROR 1111 (HY000): Invalid use of group function"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "WHERE, GROUP BY, HAVING and ORDER BY together",
+       "db": "company_hr",
+       "sql": [
+        "SELECT dept_id, COUNT(*) AS cnt,",
+        "       AVG(salary) AS avg_sal",
+        "FROM Employees",
+        "WHERE salary > 40000",
+        "GROUP BY dept_id",
+        "HAVING COUNT(*) >= 2",
+        "ORDER BY avg_sal DESC;"
+       ],
+       "statements": [
+        "SELECT dept_id, COUNT(*) AS cnt,\n       AVG(salary) AS avg_sal\nFROM Employees\nWHERE salary > 40000\nGROUP BY dept_id\nHAVING COUNT(*) >= 2\nORDER BY avg_sal DESC;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT dept_id, COUNT(*) AS cnt,\n       AVG(salary) AS avg_sal\nFROM Employees\nWHERE salary > 40000\nGROUP BY dept_id\nHAVING COUNT(*) >= 2\nORDER BY avg_sal DESC;",
+         "out": "+---------+-----+--------------+\n| dept_id | cnt | avg_sal      |\n+---------+-----+--------------+\n|      30 |   2 | 69000.000000 |\n|      40 |   2 | 68500.000000 |\n|      50 |   2 | 61000.000000 |\n|      20 |   2 | 59500.000000 |\n|      10 |   2 | 58500.000000 |\n+---------+-----+--------------+\n5 rows in set (0.00 sec)"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Restriction on grouped queries",
+     "note": "Every column in the SELECT list must appear in GROUP BY or inside a group function (ONLY_FULL_GROUP_BY).",
+     "blocks": [
+      {
+       "width": "full",
+       "caption": "A non-grouped column in the SELECT list (error expected)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT dept_id, emp_name, COUNT(*) FROM Employees GROUP BY dept_id;"
+       ],
+       "statements": [
+        "SELECT dept_id, emp_name, COUNT(*) FROM Employees GROUP BY dept_id;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT dept_id, emp_name, COUNT(*) FROM Employees GROUP BY dept_id;",
+         "out": "ERROR 1055 (42000): Expression #2 of SELECT list is not in GROUP BY clause and contains nonaggregated column 'company_hr.Employees.emp_name' which is not functionally dependent on columns in GROUP BY clause; this is incompatible with sql_mode=only_full_group_by"
+        }
+       ]
+      },
+      {
+       "width": "full",
+       "caption": "The corrected query using GROUP_CONCAT",
+       "db": "company_hr",
+       "sql": [
+        "SELECT dept_id, COUNT(*) AS cnt,",
+        "       GROUP_CONCAT(emp_name ORDER BY emp_name SEPARATOR ', ') AS names",
+        "FROM Employees GROUP BY dept_id;"
+       ],
+       "statements": [
+        "SELECT dept_id, COUNT(*) AS cnt,\n       GROUP_CONCAT(emp_name ORDER BY emp_name SEPARATOR ', ') AS names\nFROM Employees GROUP BY dept_id;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT dept_id, COUNT(*) AS cnt,\n       GROUP_CONCAT(emp_name ORDER BY emp_name SEPARATOR ', ') AS names\nFROM Employees GROUP BY dept_id;",
+         "out": "+---------+-----+---------------------------------------+\n| dept_id | cnt | names                                 |\n+---------+-----+---------------------------------------+\n|    NULL |   1 | Lakshmi Menon                         |\n|      10 |   2 | arun kumar, Divya Sharma              |\n|      20 |   3 | Priya Nair, ROHAN VERMA, sanjay Gupta |\n|      30 |   2 | Kiran Rao, Meena Iyer                 |\n|      40 |   2 | Anita Desai, Vikram Singh             |\n|      50 |   2 | Neha Joshi, Suresh Babu               |\n+---------+-----+---------------------------------------+\n6 rows in set (0.00 sec)"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "num": 7,
+   "sections": [
+    {
+     "heading": "Preparing the data",
+     "note": "",
+     "blocks": [
+      {
+       "width": "half",
+       "caption": "A department with no employees (for outer joins)",
+       "db": "company_hr",
+       "sql": [
+        "INSERT INTO Departments",
+        "VALUES (70, 'Research', 'Hyderabad');",
+        "SELECT * FROM Departments;"
+       ],
+       "statements": [
+        "INSERT INTO Departments\nVALUES (70, 'Research', 'Hyderabad');",
+        "SELECT * FROM Departments;"
+       ],
+       "results": [
+        {
+         "stmt": "INSERT INTO Departments\nVALUES (70, 'Research', 'Hyderabad');",
+         "out": "Query OK, 1 row affected (0.01 sec)"
+        },
+        {
+         "stmt": "SELECT * FROM Departments;",
+         "out": "+---------+-----------+-----------+\n| dept_id | dept_name | location  |\n+---------+-----------+-----------+\n|      10 | Computing | Chennai   |\n|      20 | DSBS      | Chennai   |\n|      30 | HR        | Bengaluru |\n|      40 | Finance   | Mumbai    |\n|      50 | Marketing | Delhi     |\n|      70 | Research  | Hyderabad |\n+---------+-----------+-----------+\n6 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Salary_Grades: no common column with Employees",
+       "db": "company_hr",
+       "sql": [
+        "CREATE TABLE Salary_Grades (",
+        "    grade      CHAR(1) PRIMARY KEY,",
+        "    min_salary DECIMAL(10,2) NOT NULL,",
+        "    max_salary DECIMAL(10,2) NOT NULL);",
+        "INSERT INTO Salary_Grades VALUES",
+        "('A', 30000, 44999.99), ('B', 45000, 59999.99),",
+        "('C', 60000, 74999.99), ('D', 75000, 99999.99);"
+       ],
+       "statements": [
+        "CREATE TABLE Salary_Grades (\n    grade      CHAR(1) PRIMARY KEY,\n    min_salary DECIMAL(10,2) NOT NULL,\n    max_salary DECIMAL(10,2) NOT NULL);",
+        "INSERT INTO Salary_Grades VALUES\n('A', 30000, 44999.99), ('B', 45000, 59999.99),\n('C', 60000, 74999.99), ('D', 75000, 99999.99);"
+       ],
+       "results": [
+        {
+         "stmt": "CREATE TABLE Salary_Grades (\n    grade      CHAR(1) PRIMARY KEY,\n    min_salary DECIMAL(10,2) NOT NULL,\n    max_salary DECIMAL(10,2) NOT NULL);",
+         "out": "Query OK, 0 rows affected (0.04 sec)"
+        },
+        {
+         "stmt": "INSERT INTO Salary_Grades VALUES\n('A', 30000, 44999.99), ('B', 45000, 59999.99),\n('C', 60000, 74999.99), ('D', 75000, 99999.99);",
+         "out": "Query OK, 4 rows affected (0.00 sec)\nRecords: 4  Duplicates: 0  Warnings: 0"
+        }
+       ]
+      },
+      {
+       "width": "full",
+       "caption": "Projects and the Emp_Projects bridge table (many-to-many)",
+       "db": "company_hr",
+       "sql": [
+        "INSERT INTO Projects VALUES",
+        "(201, 'Payroll Revamp', 40,  500000, '2025-01-15'), (202, 'Campus Portal', 10, 800000, '2024-07-01'),",
+        "(203, 'Data Lake',      20, 1200000, '2025-03-10'), (204, 'Hiring Drive',  30, 300000, '2025-06-01'),",
+        "(205, 'Brand Refresh',  50,  450000, '2024-11-20'), (206, 'AI Chatbot',    10, 950000, '2026-02-01');",
+        "INSERT INTO Emp_Projects VALUES",
+        "(101,202,'Developer',120), (101,203,'Developer',60), (102,202,'Lead',160), (103,203,'Analyst',140),",
+        "(104,203,'Lead',180), (104,202,'Consultant',40), (105,203,'Analyst',90), (106,204,'Lead',100),",
+        "(107,204,'Recruiter',80), (108,201,'Lead',150), (109,201,'Analyst',110), (110,205,'Lead',130);",
+        "SELECT * FROM Projects;"
+       ],
+       "statements": [
+        "INSERT INTO Projects VALUES\n(201, 'Payroll Revamp', 40,  500000, '2025-01-15'), (202, 'Campus Portal', 10, 800000, '2024-07-01'),\n(203, 'Data Lake',      20, 1200000, '2025-03-10'), (204, 'Hiring Drive',  30, 300000, '2025-06-01'),\n(205, 'Brand Refresh',  50,  450000, '2024-11-20'), (206, 'AI Chatbot',    10, 950000, '2026-02-01');",
+        "INSERT INTO Emp_Projects VALUES\n(101,202,'Developer',120), (101,203,'Developer',60), (102,202,'Lead',160), (103,203,'Analyst',140),\n(104,203,'Lead',180), (104,202,'Consultant',40), (105,203,'Analyst',90), (106,204,'Lead',100),\n(107,204,'Recruiter',80), (108,201,'Lead',150), (109,201,'Analyst',110), (110,205,'Lead',130);",
+        "SELECT * FROM Projects;"
+       ],
+       "results": [
+        {
+         "stmt": "INSERT INTO Projects VALUES\n(201, 'Payroll Revamp', 40,  500000, '2025-01-15'), (202, 'Campus Portal', 10, 800000, '2024-07-01'),\n(203, 'Data Lake',      20, 1200000, '2025-03-10'), (204, 'Hiring Drive',  30, 300000, '2025-06-01'),\n(205, 'Brand Refresh',  50,  450000, '2024-11-20'), (206, 'AI Chatbot',    10, 950000, '2026-02-01');",
+         "out": "Query OK, 6 rows affected (0.01 sec)\nRecords: 6  Duplicates: 0  Warnings: 0"
+        },
+        {
+         "stmt": "INSERT INTO Emp_Projects VALUES\n(101,202,'Developer',120), (101,203,'Developer',60), (102,202,'Lead',160), (103,203,'Analyst',140),\n(104,203,'Lead',180), (104,202,'Consultant',40), (105,203,'Analyst',90), (106,204,'Lead',100),\n(107,204,'Recruiter',80), (108,201,'Lead',150), (109,201,'Analyst',110), (110,205,'Lead',130);",
+         "out": "Query OK, 12 rows affected (0.01 sec)\nRecords: 12  Duplicates: 0  Warnings: 0"
+        },
+        {
+         "stmt": "SELECT * FROM Projects;",
+         "out": "+------------+----------------+---------+------------+------------+\n| project_id | project_name   | dept_id | budget     | start_date |\n+------------+----------------+---------+------------+------------+\n|        201 | Payroll Revamp |      40 |  500000.00 | 2025-01-15 |\n|        202 | Campus Portal  |      10 |  800000.00 | 2024-07-01 |\n|        203 | Data Lake      |      20 | 1200000.00 | 2025-03-10 |\n|        204 | Hiring Drive   |      30 |  300000.00 | 2025-06-01 |\n|        205 | Brand Refresh  |      50 |  450000.00 | 2024-11-20 |\n|        206 | AI Chatbot     |      10 |  950000.00 | 2026-02-01 |\n+------------+----------------+---------+------------+------------+\n6 rows in set (0.00 sec)"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Why joins are needed: the Cartesian product",
+     "note": "",
+     "blocks": [
+      {
+       "width": "full",
+       "caption": "Without a join condition every row pairs with every row (rule: N tables need N - 1 conditions)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT COUNT(*) AS without_condition FROM Employees, Departments;",
+        "SELECT COUNT(*) AS with_condition FROM Employees e, Departments d WHERE e.dept_id = d.dept_id;"
+       ],
+       "statements": [
+        "SELECT COUNT(*) AS without_condition FROM Employees, Departments;",
+        "SELECT COUNT(*) AS with_condition FROM Employees e, Departments d WHERE e.dept_id = d.dept_id;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT COUNT(*) AS without_condition FROM Employees, Departments;",
+         "out": "+-------------------+\n| without_condition |\n+-------------------+\n|                72 |\n+-------------------+\n1 row in set (0.00 sec)"
+        },
+        {
+         "stmt": "SELECT COUNT(*) AS with_condition FROM Employees e, Departments d WHERE e.dept_id = d.dept_id;",
+         "out": "+----------------+\n| with_condition |\n+----------------+\n|             11 |\n+----------------+\n1 row in set (0.00 sec)"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Equi join, table aliases and join with row selection",
+     "note": "",
+     "blocks": [
+      {
+       "width": "half",
+       "caption": "INNER JOIN using the aliases e and d",
+       "db": "company_hr",
+       "sql": [
+        "SELECT e.emp_name, d.dept_name, d.location",
+        "FROM Employees e",
+        "INNER JOIN Departments d",
+        "        ON e.dept_id = d.dept_id",
+        "WHERE d.dept_id <= 30;"
+       ],
+       "statements": [
+        "SELECT e.emp_name, d.dept_name, d.location\nFROM Employees e\nINNER JOIN Departments d\n        ON e.dept_id = d.dept_id\nWHERE d.dept_id <= 30;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT e.emp_name, d.dept_name, d.location\nFROM Employees e\nINNER JOIN Departments d\n        ON e.dept_id = d.dept_id\nWHERE d.dept_id <= 30;",
+         "out": "+--------------+-----------+-----------+\n| emp_name     | dept_name | location  |\n+--------------+-----------+-----------+\n| arun kumar   | Computing | Chennai   |\n| Divya Sharma | Computing | Chennai   |\n| ROHAN VERMA  | DSBS      | Chennai   |\n| Priya Nair   | DSBS      | Chennai   |\n| sanjay Gupta | DSBS      | Chennai   |\n| Meena Iyer   | HR        | Bengaluru |\n| Kiran Rao    | HR        | Bengaluru |\n+--------------+-----------+-----------+\n7 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Equi join in the WHERE clause (older syntax)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT p.project_name, d.dept_name",
+        "FROM Projects p, Departments d",
+        "WHERE p.dept_id = d.dept_id;"
+       ],
+       "statements": [
+        "SELECT p.project_name, d.dept_name\nFROM Projects p, Departments d\nWHERE p.dept_id = d.dept_id;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT p.project_name, d.dept_name\nFROM Projects p, Departments d\nWHERE p.dept_id = d.dept_id;",
+         "out": "+----------------+-----------+\n| project_name   | dept_name |\n+----------------+-----------+\n| Payroll Revamp | Finance   |\n| Campus Portal  | Computing |\n| Data Lake      | DSBS      |\n| Hiring Drive   | HR        |\n| Brand Refresh  | Marketing |\n| AI Chatbot     | Computing |\n+----------------+-----------+\n6 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Unqualified common column (error expected)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, dept_id, dept_name",
+        "FROM Employees e JOIN Departments d",
+        "  ON e.dept_id = d.dept_id;"
+       ],
+       "statements": [
+        "SELECT emp_name, dept_id, dept_name\nFROM Employees e JOIN Departments d\n  ON e.dept_id = d.dept_id;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, dept_id, dept_name\nFROM Employees e JOIN Departments d\n  ON e.dept_id = d.dept_id;",
+         "out": "ERROR 1052 (23000): Column 'dept_id' in field list is ambiguous"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Join with row selection: Chennai, above 50000",
+       "db": "company_hr",
+       "sql": [
+        "SELECT e.emp_name, e.salary, d.location",
+        "FROM Employees e JOIN Departments d",
+        "  ON e.dept_id = d.dept_id",
+        "WHERE d.location = 'Chennai'",
+        "  AND e.salary > 50000;"
+       ],
+       "statements": [
+        "SELECT e.emp_name, e.salary, d.location\nFROM Employees e JOIN Departments d\n  ON e.dept_id = d.dept_id\nWHERE d.location = 'Chennai'\n  AND e.salary > 50000;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT e.emp_name, e.salary, d.location\nFROM Employees e JOIN Departments d\n  ON e.dept_id = d.dept_id\nWHERE d.location = 'Chennai'\n  AND e.salary > 50000;",
+         "out": "+--------------+----------+----------+\n| emp_name     | salary   | location |\n+--------------+----------+----------+\n| arun kumar   | 55000.00 | Chennai  |\n| Divya Sharma | 62000.00 | Chennai  |\n| Priya Nair   | 71000.00 | Chennai  |\n+--------------+----------+----------+\n3 rows in set (0.00 sec)"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Non-equi join",
+     "note": "",
+     "blocks": [
+      {
+       "width": "half",
+       "caption": "Salary grade of each employee (BETWEEN, not =)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT e.emp_name, e.salary, g.grade",
+        "FROM Employees e JOIN Salary_Grades g",
+        "  ON e.salary BETWEEN g.min_salary",
+        "                  AND g.max_salary",
+        "WHERE e.dept_id >= 30;"
+       ],
+       "statements": [
+        "SELECT e.emp_name, e.salary, g.grade\nFROM Employees e JOIN Salary_Grades g\n  ON e.salary BETWEEN g.min_salary\n                  AND g.max_salary\nWHERE e.dept_id >= 30;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT e.emp_name, e.salary, g.grade\nFROM Employees e JOIN Salary_Grades g\n  ON e.salary BETWEEN g.min_salary\n                  AND g.max_salary\nWHERE e.dept_id >= 30;",
+         "out": "+--------------+----------+-------+\n| emp_name     | salary   | grade |\n+--------------+----------+-------+\n| Meena Iyer   | 85000.00 | D     |\n| Kiran Rao    | 53000.00 | B     |\n| Anita Desai  | 91000.00 | D     |\n| Vikram Singh | 46000.00 | B     |\n| Neha Joshi   | 58000.00 | B     |\n| Suresh Babu  | 64000.00 | C     |\n+--------------+----------+-------+\n6 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Non-equi join with GROUP BY",
+       "db": "company_hr",
+       "sql": [
+        "SELECT g.grade, COUNT(*) AS employees",
+        "FROM Employees e JOIN Salary_Grades g",
+        "  ON e.salary BETWEEN g.min_salary",
+        "                  AND g.max_salary",
+        "GROUP BY g.grade ORDER BY g.grade;"
+       ],
+       "statements": [
+        "SELECT g.grade, COUNT(*) AS employees\nFROM Employees e JOIN Salary_Grades g\n  ON e.salary BETWEEN g.min_salary\n                  AND g.max_salary\nGROUP BY g.grade ORDER BY g.grade;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT g.grade, COUNT(*) AS employees\nFROM Employees e JOIN Salary_Grades g\n  ON e.salary BETWEEN g.min_salary\n                  AND g.max_salary\nGROUP BY g.grade ORDER BY g.grade;",
+         "out": "+-------+-----------+\n| grade | employees |\n+-------+-----------+\n| A     |         2 |\n| B     |         5 |\n| C     |         3 |\n| D     |         2 |\n+-------+-----------+\n4 rows in set (0.00 sec)"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Natural join and USING",
+     "note": "",
+     "blocks": [
+      {
+       "width": "half",
+       "caption": "NATURAL JOIN on the common column dept_id",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, dept_name",
+        "FROM Employees NATURAL JOIN Departments",
+        "WHERE dept_id IN (10, 20);"
+       ],
+       "statements": [
+        "SELECT emp_name, dept_name\nFROM Employees NATURAL JOIN Departments\nWHERE dept_id IN (10, 20);"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, dept_name\nFROM Employees NATURAL JOIN Departments\nWHERE dept_id IN (10, 20);",
+         "out": "+--------------+-----------+\n| emp_name     | dept_name |\n+--------------+-----------+\n| arun kumar   | Computing |\n| Divya Sharma | Computing |\n| ROHAN VERMA  | DSBS      |\n| Priya Nair   | DSBS      |\n| sanjay Gupta | DSBS      |\n+--------------+-----------+\n5 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "JOIN ... USING across three tables",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, project_name, role",
+        "FROM Employees",
+        "JOIN Emp_Projects USING (emp_id)",
+        "JOIN Projects USING (project_id)",
+        "WHERE role = 'Lead';"
+       ],
+       "statements": [
+        "SELECT emp_name, project_name, role\nFROM Employees\nJOIN Emp_Projects USING (emp_id)\nJOIN Projects USING (project_id)\nWHERE role = 'Lead';"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, project_name, role\nFROM Employees\nJOIN Emp_Projects USING (emp_id)\nJOIN Projects USING (project_id)\nWHERE role = 'Lead';",
+         "out": "+--------------+----------------+------+\n| emp_name     | project_name   | role |\n+--------------+----------------+------+\n| Divya Sharma | Campus Portal  | Lead |\n| Priya Nair   | Data Lake      | Lead |\n| Meena Iyer   | Hiring Drive   | Lead |\n| Anita Desai  | Payroll Revamp | Lead |\n| Neha Joshi   | Brand Refresh  | Lead |\n+--------------+----------------+------+\n5 rows in set (0.00 sec)"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Outer joins",
+     "note": "",
+     "blocks": [
+      {
+       "width": "half",
+       "caption": "LEFT JOIN: every employee, department if any",
+       "db": "company_hr",
+       "sql": [
+        "SELECT e.emp_name, d.dept_name",
+        "FROM Employees e LEFT JOIN Departments d",
+        "  ON e.dept_id = d.dept_id",
+        "WHERE e.emp_id >= 108;"
+       ],
+       "statements": [
+        "SELECT e.emp_name, d.dept_name\nFROM Employees e LEFT JOIN Departments d\n  ON e.dept_id = d.dept_id\nWHERE e.emp_id >= 108;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT e.emp_name, d.dept_name\nFROM Employees e LEFT JOIN Departments d\n  ON e.dept_id = d.dept_id\nWHERE e.emp_id >= 108;",
+         "out": "+---------------+-----------+\n| emp_name      | dept_name |\n+---------------+-----------+\n| Anita Desai   | Finance   |\n| Vikram Singh  | Finance   |\n| Neha Joshi    | Marketing |\n| Suresh Babu   | Marketing |\n| Lakshmi Menon | NULL      |\n+---------------+-----------+\n5 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "RIGHT JOIN: every department, even if empty",
+       "db": "company_hr",
+       "sql": [
+        "SELECT d.dept_name, e.emp_name",
+        "FROM Employees e RIGHT JOIN Departments d",
+        "  ON e.dept_id = d.dept_id",
+        "WHERE d.dept_id >= 40;"
+       ],
+       "statements": [
+        "SELECT d.dept_name, e.emp_name\nFROM Employees e RIGHT JOIN Departments d\n  ON e.dept_id = d.dept_id\nWHERE d.dept_id >= 40;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT d.dept_name, e.emp_name\nFROM Employees e RIGHT JOIN Departments d\n  ON e.dept_id = d.dept_id\nWHERE d.dept_id >= 40;",
+         "out": "+-----------+--------------+\n| dept_name | emp_name     |\n+-----------+--------------+\n| Finance   | Anita Desai  |\n| Finance   | Vikram Singh |\n| Marketing | Neha Joshi   |\n| Marketing | Suresh Babu  |\n| Research  | NULL         |\n+-----------+--------------+\n5 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "LEFT JOIN with IS NULL: employees on no project",
+       "db": "company_hr",
+       "sql": [
+        "SELECT e.emp_name",
+        "FROM Employees e",
+        "LEFT JOIN Emp_Projects ep",
+        "  ON e.emp_id = ep.emp_id",
+        "WHERE ep.emp_id IS NULL;"
+       ],
+       "statements": [
+        "SELECT e.emp_name\nFROM Employees e\nLEFT JOIN Emp_Projects ep\n  ON e.emp_id = ep.emp_id\nWHERE ep.emp_id IS NULL;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT e.emp_name\nFROM Employees e\nLEFT JOIN Emp_Projects ep\n  ON e.emp_id = ep.emp_id\nWHERE ep.emp_id IS NULL;",
+         "out": "+---------------+\n| emp_name      |\n+---------------+\n| Suresh Babu   |\n| Lakshmi Menon |\n+---------------+\n2 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "FULL OUTER JOIN keyword (error expected)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT e.emp_name, d.dept_name",
+        "FROM Employees e FULL OUTER JOIN",
+        "  Departments d ON e.dept_id = d.dept_id;"
+       ],
+       "statements": [
+        "SELECT e.emp_name, d.dept_name\nFROM Employees e FULL OUTER JOIN\n  Departments d ON e.dept_id = d.dept_id;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT e.emp_name, d.dept_name\nFROM Employees e FULL OUTER JOIN\n  Departments d ON e.dept_id = d.dept_id;",
+         "out": "ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'FULL OUTER JOIN\n  Departments d ON e.dept_id = d.dept_id' at line 2"
+        }
+       ]
+      },
+      {
+       "width": "full",
+       "caption": "FULL OUTER JOIN emulated as LEFT JOIN UNION RIGHT JOIN",
+       "db": "company_hr",
+       "sql": [
+        "SELECT e.emp_name, d.dept_name FROM Employees e",
+        "  LEFT JOIN Departments d ON e.dept_id = d.dept_id WHERE e.dept_id IS NULL OR e.dept_id >= 40",
+        "UNION",
+        "SELECT e.emp_name, d.dept_name FROM Employees e",
+        "  RIGHT JOIN Departments d ON e.dept_id = d.dept_id WHERE d.dept_id >= 40;"
+       ],
+       "statements": [
+        "SELECT e.emp_name, d.dept_name FROM Employees e\n  LEFT JOIN Departments d ON e.dept_id = d.dept_id WHERE e.dept_id IS NULL OR e.dept_id >= 40\nUNION\nSELECT e.emp_name, d.dept_name FROM Employees e\n  RIGHT JOIN Departments d ON e.dept_id = d.dept_id WHERE d.dept_id >= 40;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT e.emp_name, d.dept_name FROM Employees e\n  LEFT JOIN Departments d ON e.dept_id = d.dept_id WHERE e.dept_id IS NULL OR e.dept_id >= 40\nUNION\nSELECT e.emp_name, d.dept_name FROM Employees e\n  RIGHT JOIN Departments d ON e.dept_id = d.dept_id WHERE d.dept_id >= 40;",
+         "out": "+---------------+-----------+\n| emp_name      | dept_name |\n+---------------+-----------+\n| Lakshmi Menon | NULL      |\n| Anita Desai   | Finance   |\n| Vikram Singh  | Finance   |\n| Neha Joshi    | Marketing |\n| Suresh Babu   | Marketing |\n| NULL          | Research  |\n+---------------+-----------+\n6 rows in set (0.00 sec)"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Cross join and self join",
+     "note": "",
+     "blocks": [
+      {
+       "width": "half",
+       "caption": "CROSS JOIN: Chennai departments x all grades",
+       "db": "company_hr",
+       "sql": [
+        "SELECT d.dept_name, g.grade",
+        "FROM Departments d",
+        "CROSS JOIN Salary_Grades g",
+        "WHERE d.location = 'Chennai';"
+       ],
+       "statements": [
+        "SELECT d.dept_name, g.grade\nFROM Departments d\nCROSS JOIN Salary_Grades g\nWHERE d.location = 'Chennai';"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT d.dept_name, g.grade\nFROM Departments d\nCROSS JOIN Salary_Grades g\nWHERE d.location = 'Chennai';",
+         "out": "+-----------+-------+\n| dept_name | grade |\n+-----------+-------+\n| DSBS      | A     |\n| Computing | A     |\n| DSBS      | B     |\n| Computing | B     |\n| DSBS      | C     |\n| Computing | C     |\n| DSBS      | D     |\n| Computing | D     |\n+-----------+-------+\n8 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "SELF JOIN: colleagues in the same department",
+       "db": "company_hr",
+       "sql": [
+        "SELECT a.emp_name AS emp_1,",
+        "       b.emp_name AS emp_2, a.dept_id",
+        "FROM Employees a JOIN Employees b",
+        "  ON a.dept_id = b.dept_id",
+        " AND a.emp_id < b.emp_id;"
+       ],
+       "statements": [
+        "SELECT a.emp_name AS emp_1,\n       b.emp_name AS emp_2, a.dept_id\nFROM Employees a JOIN Employees b\n  ON a.dept_id = b.dept_id\n AND a.emp_id < b.emp_id;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT a.emp_name AS emp_1,\n       b.emp_name AS emp_2, a.dept_id\nFROM Employees a JOIN Employees b\n  ON a.dept_id = b.dept_id\n AND a.emp_id < b.emp_id;",
+         "out": "+-------------+--------------+---------+\n| emp_1       | emp_2        | dept_id |\n+-------------+--------------+---------+\n| arun kumar  | Divya Sharma |      10 |\n| ROHAN VERMA | Priya Nair   |      20 |\n| ROHAN VERMA | sanjay Gupta |      20 |\n| Priya Nair  | sanjay Gupta |      20 |\n| Meena Iyer  | Kiran Rao    |      30 |\n| Anita Desai | Vikram Singh |      40 |\n| Neha Joshi  | Suresh Babu  |      50 |\n+-------------+--------------+---------+\n7 rows in set (0.00 sec)"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Multi-table joins and joins with GROUP BY",
+     "note": "",
+     "blocks": [
+      {
+       "width": "full",
+       "caption": "Four tables, three join conditions: employee, own department, project, project owner",
+       "db": "company_hr",
+       "sql": [
+        "SELECT e.emp_name, d.dept_name AS own_dept, p.project_name, pd.dept_name AS project_owner",
+        "FROM Employees e",
+        "JOIN Departments  d  ON e.dept_id = d.dept_id",
+        "JOIN Emp_Projects ep ON e.emp_id = ep.emp_id",
+        "JOIN Projects     p  ON ep.project_id = p.project_id",
+        "JOIN Departments  pd ON p.dept_id = pd.dept_id",
+        "WHERE d.dept_id <> pd.dept_id OR p.project_id = 203;"
+       ],
+       "statements": [
+        "SELECT e.emp_name, d.dept_name AS own_dept, p.project_name, pd.dept_name AS project_owner\nFROM Employees e\nJOIN Departments  d  ON e.dept_id = d.dept_id\nJOIN Emp_Projects ep ON e.emp_id = ep.emp_id\nJOIN Projects     p  ON ep.project_id = p.project_id\nJOIN Departments  pd ON p.dept_id = pd.dept_id\nWHERE d.dept_id <> pd.dept_id OR p.project_id = 203;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT e.emp_name, d.dept_name AS own_dept, p.project_name, pd.dept_name AS project_owner\nFROM Employees e\nJOIN Departments  d  ON e.dept_id = d.dept_id\nJOIN Emp_Projects ep ON e.emp_id = ep.emp_id\nJOIN Projects     p  ON ep.project_id = p.project_id\nJOIN Departments  pd ON p.dept_id = pd.dept_id\nWHERE d.dept_id <> pd.dept_id OR p.project_id = 203;",
+         "out": "+--------------+-----------+---------------+---------------+\n| emp_name     | own_dept  | project_name  | project_owner |\n+--------------+-----------+---------------+---------------+\n| Priya Nair   | DSBS      | Campus Portal | Computing     |\n| arun kumar   | Computing | Data Lake     | DSBS          |\n| ROHAN VERMA  | DSBS      | Data Lake     | DSBS          |\n| Priya Nair   | DSBS      | Data Lake     | DSBS          |\n| sanjay Gupta | DSBS      | Data Lake     | DSBS          |\n+--------------+-----------+---------------+---------------+\n5 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Headcount and average salary per department name",
+       "db": "company_hr",
+       "sql": [
+        "SELECT d.dept_name, COUNT(*) AS staff,",
+        "       ROUND(AVG(e.salary)) AS avg_sal",
+        "FROM Employees e JOIN Departments d",
+        "  ON e.dept_id = d.dept_id",
+        "GROUP BY d.dept_name;"
+       ],
+       "statements": [
+        "SELECT d.dept_name, COUNT(*) AS staff,\n       ROUND(AVG(e.salary)) AS avg_sal\nFROM Employees e JOIN Departments d\n  ON e.dept_id = d.dept_id\nGROUP BY d.dept_name;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT d.dept_name, COUNT(*) AS staff,\n       ROUND(AVG(e.salary)) AS avg_sal\nFROM Employees e JOIN Departments d\n  ON e.dept_id = d.dept_id\nGROUP BY d.dept_name;",
+         "out": "+-----------+-------+---------+\n| dept_name | staff | avg_sal |\n+-----------+-------+---------+\n| Computing |     2 |   58500 |\n| DSBS      |     3 |   53000 |\n| Finance   |     2 |   68500 |\n| HR        |     2 |   69000 |\n| Marketing |     2 |   61000 |\n+-----------+-------+---------+\n5 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "People and hours on each project (LEFT JOIN + GROUP BY)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT p.project_name,",
+        "       COUNT(ep.emp_id) AS people,",
+        "       IFNULL(SUM(ep.hours), 0) AS hours",
+        "FROM Projects p LEFT JOIN Emp_Projects ep",
+        "  ON p.project_id = ep.project_id",
+        "GROUP BY p.project_name;"
+       ],
+       "statements": [
+        "SELECT p.project_name,\n       COUNT(ep.emp_id) AS people,\n       IFNULL(SUM(ep.hours), 0) AS hours\nFROM Projects p LEFT JOIN Emp_Projects ep\n  ON p.project_id = ep.project_id\nGROUP BY p.project_name;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT p.project_name,\n       COUNT(ep.emp_id) AS people,\n       IFNULL(SUM(ep.hours), 0) AS hours\nFROM Projects p LEFT JOIN Emp_Projects ep\n  ON p.project_id = ep.project_id\nGROUP BY p.project_name;",
+         "out": "+----------------+--------+-------+\n| project_name   | people | hours |\n+----------------+--------+-------+\n| Payroll Revamp |      2 |   260 |\n| Campus Portal  |      3 |   320 |\n| Data Lake      |      4 |   470 |\n| Hiring Drive   |      2 |   180 |\n| Brand Refresh  |      1 |   130 |\n| AI Chatbot     |      0 |     0 |\n+----------------+--------+-------+\n6 rows in set (0.00 sec)"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "pre": [
+    {
+     "width": "hidden",
+     "caption": "create Projects and Emp_Projects (shown in the database description)",
+     "db": "company_hr",
+     "sql": [
+      "CREATE TABLE Projects (project_id INT PRIMARY KEY, project_name VARCHAR(50) NOT NULL, dept_id INT, budget DECIMAL(12,2), start_date DATE, FOREIGN KEY (dept_id) REFERENCES Departments(dept_id));",
+      "CREATE TABLE Emp_Projects (emp_id INT, project_id INT, role VARCHAR(30), hours INT, PRIMARY KEY (emp_id, project_id), FOREIGN KEY (emp_id) REFERENCES Employees(emp_id), FOREIGN KEY (project_id) REFERENCES Projects(project_id));"
+     ],
+     "statements": [
+      "CREATE TABLE Projects (project_id INT PRIMARY KEY, project_name VARCHAR(50) NOT NULL, dept_id INT, budget DECIMAL(12,2), start_date DATE, FOREIGN KEY (dept_id) REFERENCES Departments(dept_id));",
+      "CREATE TABLE Emp_Projects (emp_id INT, project_id INT, role VARCHAR(30), hours INT, PRIMARY KEY (emp_id, project_id), FOREIGN KEY (emp_id) REFERENCES Employees(emp_id), FOREIGN KEY (project_id) REFERENCES Projects(project_id));"
+     ],
+     "results": [
+      {
+       "stmt": "CREATE TABLE Projects (project_id INT PRIMARY KEY, project_name VARCHAR(50) NOT NULL, dept_id INT, budget DECIMAL(12,2), start_date DATE, FOREIGN KEY (dept_id) REFERENCES Departments(dept_id));",
+       "out": "Query OK, 0 rows affected (0.05 sec)"
+      },
+      {
+       "stmt": "CREATE TABLE Emp_Projects (emp_id INT, project_id INT, role VARCHAR(30), hours INT, PRIMARY KEY (emp_id, project_id), FOREIGN KEY (emp_id) REFERENCES Employees(emp_id), FOREIGN KEY (project_id) REFERENCES Projects(project_id));",
+       "out": "Query OK, 0 rows affected (0.06 sec)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "num": 8,
+   "sections": [
+    {
+     "heading": "Single-row subqueries",
+     "note": "The inner query runs first and returns one value, used with =, >, < and similar operators.",
+     "blocks": [
+      {
+       "width": "half",
+       "caption": "Employee with the highest salary",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, salary FROM Employees",
+        "WHERE salary =",
+        "      (SELECT MAX(salary) FROM Employees);"
+       ],
+       "statements": [
+        "SELECT emp_name, salary FROM Employees\nWHERE salary =\n      (SELECT MAX(salary) FROM Employees);"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, salary FROM Employees\nWHERE salary =\n      (SELECT MAX(salary) FROM Employees);",
+         "out": "+-------------+----------+\n| emp_name    | salary   |\n+-------------+----------+\n| Anita Desai | 91000.00 |\n+-------------+----------+\n1 row in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Employees earning above the company average",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, salary FROM Employees",
+        "WHERE salary >",
+        "      (SELECT AVG(salary) FROM Employees);"
+       ],
+       "statements": [
+        "SELECT emp_name, salary FROM Employees\nWHERE salary >\n      (SELECT AVG(salary) FROM Employees);"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, salary FROM Employees\nWHERE salary >\n      (SELECT AVG(salary) FROM Employees);",
+         "out": "+--------------+----------+\n| emp_name     | salary   |\n+--------------+----------+\n| Divya Sharma | 62000.00 |\n| Priya Nair   | 71000.00 |\n| Meena Iyer   | 85000.00 |\n| Anita Desai  | 91000.00 |\n| Suresh Babu  | 64000.00 |\n+--------------+----------+\n5 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Same department as 'Priya Nair'",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, dept_id FROM Employees",
+        "WHERE dept_id = (SELECT dept_id",
+        "                 FROM Employees",
+        "                 WHERE emp_name = 'Priya Nair');"
+       ],
+       "statements": [
+        "SELECT emp_name, dept_id FROM Employees\nWHERE dept_id = (SELECT dept_id\n                 FROM Employees\n                 WHERE emp_name = 'Priya Nair');"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, dept_id FROM Employees\nWHERE dept_id = (SELECT dept_id\n                 FROM Employees\n                 WHERE emp_name = 'Priya Nair');",
+         "out": "+--------------+---------+\n| emp_name     | dept_id |\n+--------------+---------+\n| ROHAN VERMA  |      20 |\n| Priya Nair   |      20 |\n| sanjay Gupta |      20 |\n+--------------+---------+\n3 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Hired after 'Kiran Rao'",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, hire_date FROM Employees",
+        "WHERE hire_date > (SELECT hire_date",
+        "                   FROM Employees",
+        "                   WHERE emp_name = 'Kiran Rao');"
+       ],
+       "statements": [
+        "SELECT emp_name, hire_date FROM Employees\nWHERE hire_date > (SELECT hire_date\n                   FROM Employees\n                   WHERE emp_name = 'Kiran Rao');"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, hire_date FROM Employees\nWHERE hire_date > (SELECT hire_date\n                   FROM Employees\n                   WHERE emp_name = 'Kiran Rao');",
+         "out": "+---------------+------------+\n| emp_name      | hire_date  |\n+---------------+------------+\n| ROHAN VERMA   | 2022-08-19 |\n| sanjay Gupta  | 2023-02-01 |\n| Vikram Singh  | 2022-01-14 |\n| Lakshmi Menon | 2023-06-20 |\n+---------------+------------+\n4 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Subquery inside HAVING",
+       "db": "company_hr",
+       "sql": [
+        "SELECT dept_id, AVG(salary) AS avg_sal",
+        "FROM Employees GROUP BY dept_id",
+        "HAVING AVG(salary) >",
+        "       (SELECT AVG(salary) FROM Employees);"
+       ],
+       "statements": [
+        "SELECT dept_id, AVG(salary) AS avg_sal\nFROM Employees GROUP BY dept_id\nHAVING AVG(salary) >\n       (SELECT AVG(salary) FROM Employees);"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT dept_id, AVG(salary) AS avg_sal\nFROM Employees GROUP BY dept_id\nHAVING AVG(salary) >\n       (SELECT AVG(salary) FROM Employees);",
+         "out": "+---------+--------------+\n| dept_id | avg_sal      |\n+---------+--------------+\n|      30 | 69000.000000 |\n|      40 | 68500.000000 |\n|      50 | 61000.000000 |\n+---------+--------------+\n3 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "= with a subquery returning many rows (error expected)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name FROM Employees",
+        "WHERE salary = (SELECT salary",
+        "                FROM Employees",
+        "                WHERE dept_id = 20);"
+       ],
+       "statements": [
+        "SELECT emp_name FROM Employees\nWHERE salary = (SELECT salary\n                FROM Employees\n                WHERE dept_id = 20);"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name FROM Employees\nWHERE salary = (SELECT salary\n                FROM Employees\n                WHERE dept_id = 20);",
+         "out": "ERROR 1242 (21000): Subquery returns more than 1 row"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Multi-row subqueries: IN, NOT IN, ANY, ALL",
+     "note": "",
+     "blocks": [
+      {
+       "width": "half",
+       "caption": "IN: employees of Chennai departments",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, dept_id FROM Employees",
+        "WHERE dept_id IN (SELECT dept_id",
+        "                  FROM Departments",
+        "                  WHERE location = 'Chennai');"
+       ],
+       "statements": [
+        "SELECT emp_name, dept_id FROM Employees\nWHERE dept_id IN (SELECT dept_id\n                  FROM Departments\n                  WHERE location = 'Chennai');"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, dept_id FROM Employees\nWHERE dept_id IN (SELECT dept_id\n                  FROM Departments\n                  WHERE location = 'Chennai');",
+         "out": "+--------------+---------+\n| emp_name     | dept_id |\n+--------------+---------+\n| arun kumar   |      10 |\n| Divya Sharma |      10 |\n| ROHAN VERMA  |      20 |\n| Priya Nair   |      20 |\n| sanjay Gupta |      20 |\n+--------------+---------+\n5 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "NOT IN: employees on no project",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name FROM Employees",
+        "WHERE emp_id NOT IN",
+        "      (SELECT emp_id FROM Emp_Projects);"
+       ],
+       "statements": [
+        "SELECT emp_name FROM Employees\nWHERE emp_id NOT IN\n      (SELECT emp_id FROM Emp_Projects);"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name FROM Employees\nWHERE emp_id NOT IN\n      (SELECT emp_id FROM Emp_Projects);",
+         "out": "+---------------+\n| emp_name      |\n+---------------+\n| Suresh Babu   |\n| Lakshmi Menon |\n+---------------+\n2 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "> ANY: above at least one HR salary (> minimum)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, salary FROM Employees",
+        "WHERE salary > ANY (SELECT salary",
+        "                    FROM Employees",
+        "                    WHERE dept_id = 30)",
+        "  AND dept_id <> 30;"
+       ],
+       "statements": [
+        "SELECT emp_name, salary FROM Employees\nWHERE salary > ANY (SELECT salary\n                    FROM Employees\n                    WHERE dept_id = 30)\n  AND dept_id <> 30;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, salary FROM Employees\nWHERE salary > ANY (SELECT salary\n                    FROM Employees\n                    WHERE dept_id = 30)\n  AND dept_id <> 30;",
+         "out": "+--------------+----------+\n| emp_name     | salary   |\n+--------------+----------+\n| arun kumar   | 55000.00 |\n| Divya Sharma | 62000.00 |\n| Priya Nair   | 71000.00 |\n| Anita Desai  | 91000.00 |\n| Neha Joshi   | 58000.00 |\n| Suresh Babu  | 64000.00 |\n+--------------+----------+\n6 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "> ALL: above every DSBS salary (> maximum)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, salary FROM Employees",
+        "WHERE salary > ALL (SELECT salary",
+        "                    FROM Employees",
+        "                    WHERE dept_id = 20);"
+       ],
+       "statements": [
+        "SELECT emp_name, salary FROM Employees\nWHERE salary > ALL (SELECT salary\n                    FROM Employees\n                    WHERE dept_id = 20);"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, salary FROM Employees\nWHERE salary > ALL (SELECT salary\n                    FROM Employees\n                    WHERE dept_id = 20);",
+         "out": "+-------------+----------+\n| emp_name    | salary   |\n+-------------+----------+\n| Meena Iyer  | 85000.00 |\n| Anita Desai | 91000.00 |\n+-------------+----------+\n2 rows in set (0.00 sec)"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Subqueries in SELECT and FROM",
+     "note": "",
+     "blocks": [
+      {
+       "width": "full",
+       "caption": "Scalar subquery in the SELECT list: difference from the company average",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, salary,",
+        "       (SELECT ROUND(AVG(salary), 2) FROM Employees) AS company_avg,",
+        "       salary - (SELECT ROUND(AVG(salary), 2) FROM Employees) AS difference",
+        "FROM Employees WHERE dept_id = 30;"
+       ],
+       "statements": [
+        "SELECT emp_name, salary,\n       (SELECT ROUND(AVG(salary), 2) FROM Employees) AS company_avg,\n       salary - (SELECT ROUND(AVG(salary), 2) FROM Employees) AS difference\nFROM Employees WHERE dept_id = 30;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, salary,\n       (SELECT ROUND(AVG(salary), 2) FROM Employees) AS company_avg,\n       salary - (SELECT ROUND(AVG(salary), 2) FROM Employees) AS difference\nFROM Employees WHERE dept_id = 30;",
+         "out": "+------------+----------+-------------+------------+\n| emp_name   | salary   | company_avg | difference |\n+------------+----------+-------------+------------+\n| Meena Iyer | 85000.00 |    59333.33 |   25666.67 |\n| Kiran Rao  | 53000.00 |    59333.33 |   -6333.33 |\n+------------+----------+-------------+------------+\n2 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Derived table: highest department average",
+       "db": "company_hr",
+       "sql": [
+        "SELECT MAX(avg_sal) AS best_dept_avg",
+        "FROM (SELECT dept_id,",
+        "             AVG(salary) AS avg_sal",
+        "      FROM Employees",
+        "      GROUP BY dept_id) AS t;"
+       ],
+       "statements": [
+        "SELECT MAX(avg_sal) AS best_dept_avg\nFROM (SELECT dept_id,\n             AVG(salary) AS avg_sal\n      FROM Employees\n      GROUP BY dept_id) AS t;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT MAX(avg_sal) AS best_dept_avg\nFROM (SELECT dept_id,\n             AVG(salary) AS avg_sal\n      FROM Employees\n      GROUP BY dept_id) AS t;",
+         "out": "+---------------+\n| best_dept_avg |\n+---------------+\n|  69000.000000 |\n+---------------+\n1 row in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Nested subquery: second highest salary",
+       "db": "company_hr",
+       "sql": [
+        "SELECT MAX(salary) AS second_highest",
+        "FROM Employees",
+        "WHERE salary < (SELECT MAX(salary)",
+        "                FROM Employees);"
+       ],
+       "statements": [
+        "SELECT MAX(salary) AS second_highest\nFROM Employees\nWHERE salary < (SELECT MAX(salary)\n                FROM Employees);"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT MAX(salary) AS second_highest\nFROM Employees\nWHERE salary < (SELECT MAX(salary)\n                FROM Employees);",
+         "out": "+----------------+\n| second_highest |\n+----------------+\n|       85000.00 |\n+----------------+\n1 row in set (0.00 sec)"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Subqueries in INSERT, UPDATE and DELETE",
+     "note": "",
+     "blocks": [
+      {
+       "width": "half",
+       "caption": "INSERT ... SELECT with a subquery",
+       "db": "company_hr",
+       "sql": [
+        "CREATE TABLE Top_Earners (emp_id INT,",
+        "  emp_name VARCHAR(50), salary DECIMAL(10,2));",
+        "INSERT INTO Top_Earners",
+        "SELECT emp_id, emp_name, salary FROM Employees",
+        "WHERE salary > (SELECT AVG(salary)",
+        "                FROM Employees);",
+        "SELECT * FROM Top_Earners;"
+       ],
+       "statements": [
+        "CREATE TABLE Top_Earners (emp_id INT,\n  emp_name VARCHAR(50), salary DECIMAL(10,2));",
+        "INSERT INTO Top_Earners\nSELECT emp_id, emp_name, salary FROM Employees\nWHERE salary > (SELECT AVG(salary)\n                FROM Employees);",
+        "SELECT * FROM Top_Earners;"
+       ],
+       "results": [
+        {
+         "stmt": "CREATE TABLE Top_Earners (emp_id INT,\n  emp_name VARCHAR(50), salary DECIMAL(10,2));",
+         "out": "Query OK, 0 rows affected (0.04 sec)"
+        },
+        {
+         "stmt": "INSERT INTO Top_Earners\nSELECT emp_id, emp_name, salary FROM Employees\nWHERE salary > (SELECT AVG(salary)\n                FROM Employees);",
+         "out": "Query OK, 5 rows affected (0.00 sec)\nRecords: 5  Duplicates: 0  Warnings: 0"
+        },
+        {
+         "stmt": "SELECT * FROM Top_Earners;",
+         "out": "+--------+--------------+----------+\n| emp_id | emp_name     | salary   |\n+--------+--------------+----------+\n|    102 | Divya Sharma | 62000.00 |\n|    104 | Priya Nair   | 71000.00 |\n|    106 | Meena Iyer   | 85000.00 |\n|    108 | Anita Desai  | 91000.00 |\n|    111 | Suresh Babu  | 64000.00 |\n+--------+--------------+----------+\n5 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "UPDATE and DELETE with subqueries",
+       "db": "company_hr",
+       "sql": [
+        "UPDATE Top_Earners SET salary = salary * 1.05",
+        "WHERE emp_id IN (SELECT emp_id FROM Employees",
+        "                 WHERE dept_id = 40);",
+        "DELETE FROM Top_Earners",
+        "WHERE emp_id NOT IN (SELECT emp_id",
+        "                     FROM Emp_Projects);",
+        "SELECT * FROM Top_Earners;"
+       ],
+       "statements": [
+        "UPDATE Top_Earners SET salary = salary * 1.05\nWHERE emp_id IN (SELECT emp_id FROM Employees\n                 WHERE dept_id = 40);",
+        "DELETE FROM Top_Earners\nWHERE emp_id NOT IN (SELECT emp_id\n                     FROM Emp_Projects);",
+        "SELECT * FROM Top_Earners;"
+       ],
+       "results": [
+        {
+         "stmt": "UPDATE Top_Earners SET salary = salary * 1.05\nWHERE emp_id IN (SELECT emp_id FROM Employees\n                 WHERE dept_id = 40);",
+         "out": "Query OK, 1 row affected (0.01 sec)\nRows matched: 1  Changed: 1  Warnings: 0"
+        },
+        {
+         "stmt": "DELETE FROM Top_Earners\nWHERE emp_id NOT IN (SELECT emp_id\n                     FROM Emp_Projects);",
+         "out": "Query OK, 1 row affected (0.01 sec)"
+        },
+        {
+         "stmt": "SELECT * FROM Top_Earners;",
+         "out": "+--------+--------------+----------+\n| emp_id | emp_name     | salary   |\n+--------+--------------+----------+\n|    102 | Divya Sharma | 62000.00 |\n|    104 | Priya Nair   | 71000.00 |\n|    106 | Meena Iyer   | 85000.00 |\n|    108 | Anita Desai  | 95550.00 |\n+--------+--------------+----------+\n4 rows in set (0.01 sec)"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Window functions",
+     "note": "A window function calculates over a set of rows but keeps every row in the output.",
+     "blocks": [
+      {
+       "width": "full",
+       "caption": "Department average and headcount on every row (PARTITION BY)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, dept_id, salary,",
+        "       ROUND(AVG(salary) OVER (PARTITION BY dept_id), 2) AS dept_avg,",
+        "       COUNT(*) OVER (PARTITION BY dept_id) AS dept_size",
+        "FROM Employees WHERE dept_id <= 30;"
+       ],
+       "statements": [
+        "SELECT emp_name, dept_id, salary,\n       ROUND(AVG(salary) OVER (PARTITION BY dept_id), 2) AS dept_avg,\n       COUNT(*) OVER (PARTITION BY dept_id) AS dept_size\nFROM Employees WHERE dept_id <= 30;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, dept_id, salary,\n       ROUND(AVG(salary) OVER (PARTITION BY dept_id), 2) AS dept_avg,\n       COUNT(*) OVER (PARTITION BY dept_id) AS dept_size\nFROM Employees WHERE dept_id <= 30;",
+         "out": "+--------------+---------+----------+----------+-----------+\n| emp_name     | dept_id | salary   | dept_avg | dept_size |\n+--------------+---------+----------+----------+-----------+\n| arun kumar   |      10 | 55000.00 | 58500.00 |         2 |\n| Divya Sharma |      10 | 62000.00 | 58500.00 |         2 |\n| ROHAN VERMA  |      20 | 48000.00 | 53000.00 |         3 |\n| Priya Nair   |      20 | 71000.00 | 53000.00 |         3 |\n| sanjay Gupta |      20 | 40000.00 | 53000.00 |         3 |\n| Meena Iyer   |      30 | 85000.00 | 69000.00 |         2 |\n| Kiran Rao    |      30 | 53000.00 | 69000.00 |         2 |\n+--------------+---------+----------+----------+-----------+\n7 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "full",
+       "caption": "ROW_NUMBER, RANK and DENSE_RANK on the hiring year (ties show the difference)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, YEAR(hire_date) AS yr,",
+        "       ROW_NUMBER() OVER (ORDER BY YEAR(hire_date) DESC) AS row_no,",
+        "       RANK()       OVER (ORDER BY YEAR(hire_date) DESC) AS rank_no,",
+        "       DENSE_RANK() OVER (ORDER BY YEAR(hire_date) DESC) AS dense_no",
+        "FROM Employees;"
+       ],
+       "statements": [
+        "SELECT emp_name, YEAR(hire_date) AS yr,\n       ROW_NUMBER() OVER (ORDER BY YEAR(hire_date) DESC) AS row_no,\n       RANK()       OVER (ORDER BY YEAR(hire_date) DESC) AS rank_no,\n       DENSE_RANK() OVER (ORDER BY YEAR(hire_date) DESC) AS dense_no\nFROM Employees;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, YEAR(hire_date) AS yr,\n       ROW_NUMBER() OVER (ORDER BY YEAR(hire_date) DESC) AS row_no,\n       RANK()       OVER (ORDER BY YEAR(hire_date) DESC) AS rank_no,\n       DENSE_RANK() OVER (ORDER BY YEAR(hire_date) DESC) AS dense_no\nFROM Employees;",
+         "out": "+---------------+------+--------+---------+----------+\n| emp_name      | yr   | row_no | rank_no | dense_no |\n+---------------+------+--------+---------+----------+\n| sanjay Gupta  | 2023 |      1 |       1 |        1 |\n| Lakshmi Menon | 2023 |      2 |       1 |        1 |\n| ROHAN VERMA   | 2022 |      3 |       3 |        2 |\n| Vikram Singh  | 2022 |      4 |       3 |        2 |\n| arun kumar    | 2021 |      5 |       5 |        3 |\n| Kiran Rao     | 2021 |      6 |       5 |        3 |\n| Divya Sharma  | 2020 |      7 |       7 |        4 |\n| Neha Joshi    | 2020 |      8 |       7 |        4 |\n| Priya Nair    | 2019 |      9 |       9 |        5 |\n| Suresh Babu   | 2019 |     10 |       9 |        5 |\n| Meena Iyer    | 2018 |     11 |      11 |        6 |\n| Anita Desai   | 2017 |     12 |      12 |        7 |\n+---------------+------+--------+---------+----------+\n12 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "full",
+       "caption": "Running total of salary in hiring order",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, hire_date, salary,",
+        "       SUM(salary) OVER (ORDER BY hire_date) AS running_total",
+        "FROM Employees WHERE dept_id IS NOT NULL;"
+       ],
+       "statements": [
+        "SELECT emp_name, hire_date, salary,\n       SUM(salary) OVER (ORDER BY hire_date) AS running_total\nFROM Employees WHERE dept_id IS NOT NULL;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, hire_date, salary,\n       SUM(salary) OVER (ORDER BY hire_date) AS running_total\nFROM Employees WHERE dept_id IS NOT NULL;",
+         "out": "+--------------+------------+----------+---------------+\n| emp_name     | hire_date  | salary   | running_total |\n+--------------+------------+----------+---------------+\n| Anita Desai  | 2017-05-30 | 91000.00 |      91000.00 |\n| Meena Iyer   | 2018-11-21 | 85000.00 |     176000.00 |\n| Priya Nair   | 2019-01-10 | 71000.00 |     247000.00 |\n| Suresh Babu  | 2019-12-12 | 64000.00 |     311000.00 |\n| Divya Sharma | 2020-03-15 | 62000.00 |     373000.00 |\n| Neha Joshi   | 2020-07-07 | 58000.00 |     431000.00 |\n| arun kumar   | 2021-06-01 | 55000.00 |     486000.00 |\n| Kiran Rao    | 2021-09-09 | 53000.00 |     539000.00 |\n| Vikram Singh | 2022-01-14 | 46000.00 |     585000.00 |\n| ROHAN VERMA  | 2022-08-19 | 48000.00 |     633000.00 |\n| sanjay Gupta | 2023-02-01 | 40000.00 |     673000.00 |\n+--------------+------------+----------+---------------+\n11 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "full",
+       "caption": "Previous and next hire (LAG, LEAD)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, hire_date,",
+        "       LAG(emp_name)  OVER (ORDER BY hire_date) AS hired_before,",
+        "       LEAD(emp_name) OVER (ORDER BY hire_date) AS hired_after",
+        "FROM Employees WHERE dept_id IN (10, 20);"
+       ],
+       "statements": [
+        "SELECT emp_name, hire_date,\n       LAG(emp_name)  OVER (ORDER BY hire_date) AS hired_before,\n       LEAD(emp_name) OVER (ORDER BY hire_date) AS hired_after\nFROM Employees WHERE dept_id IN (10, 20);"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, hire_date,\n       LAG(emp_name)  OVER (ORDER BY hire_date) AS hired_before,\n       LEAD(emp_name) OVER (ORDER BY hire_date) AS hired_after\nFROM Employees WHERE dept_id IN (10, 20);",
+         "out": "+--------------+------------+--------------+--------------+\n| emp_name     | hire_date  | hired_before | hired_after  |\n+--------------+------------+--------------+--------------+\n| Priya Nair   | 2019-01-10 | NULL         | Divya Sharma |\n| Divya Sharma | 2020-03-15 | Priya Nair   | arun kumar   |\n| arun kumar   | 2021-06-01 | Divya Sharma | ROHAN VERMA  |\n| ROHAN VERMA  | 2022-08-19 | arun kumar   | sanjay Gupta |\n| sanjay Gupta | 2023-02-01 | ROHAN VERMA  | NULL         |\n+--------------+------------+--------------+--------------+\n5 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Top earner of each department",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, dept_id, salary FROM (",
+        "  SELECT emp_name, dept_id, salary,",
+        "         ROW_NUMBER() OVER (PARTITION BY dept_id",
+        "                ORDER BY salary DESC) AS rn",
+        "  FROM Employees) AS t",
+        "WHERE rn = 1 AND dept_id IS NOT NULL;"
+       ],
+       "statements": [
+        "SELECT emp_name, dept_id, salary FROM (\n  SELECT emp_name, dept_id, salary,\n         ROW_NUMBER() OVER (PARTITION BY dept_id\n                ORDER BY salary DESC) AS rn\n  FROM Employees) AS t\nWHERE rn = 1 AND dept_id IS NOT NULL;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, dept_id, salary FROM (\n  SELECT emp_name, dept_id, salary,\n         ROW_NUMBER() OVER (PARTITION BY dept_id\n                ORDER BY salary DESC) AS rn\n  FROM Employees) AS t\nWHERE rn = 1 AND dept_id IS NOT NULL;",
+         "out": "+--------------+---------+----------+\n| emp_name     | dept_id | salary   |\n+--------------+---------+----------+\n| Divya Sharma |      10 | 62000.00 |\n| Priya Nair   |      20 | 71000.00 |\n| Meena Iyer   |      30 | 85000.00 |\n| Anita Desai  |      40 | 91000.00 |\n| Suresh Babu  |      50 | 64000.00 |\n+--------------+---------+----------+\n5 rows in set (0.01 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Salary quartiles (NTILE)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, salary,",
+        "       NTILE(4) OVER (ORDER BY salary DESC)",
+        "         AS quartile",
+        "FROM Employees WHERE dept_id <= 30;"
+       ],
+       "statements": [
+        "SELECT emp_name, salary,\n       NTILE(4) OVER (ORDER BY salary DESC)\n         AS quartile\nFROM Employees WHERE dept_id <= 30;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, salary,\n       NTILE(4) OVER (ORDER BY salary DESC)\n         AS quartile\nFROM Employees WHERE dept_id <= 30;",
+         "out": "+--------------+----------+----------+\n| emp_name     | salary   | quartile |\n+--------------+----------+----------+\n| Meena Iyer   | 85000.00 |        1 |\n| Priya Nair   | 71000.00 |        1 |\n| Divya Sharma | 62000.00 |        2 |\n| arun kumar   | 55000.00 |        2 |\n| Kiran Rao    | 53000.00 |        3 |\n| ROHAN VERMA  | 48000.00 |        3 |\n| sanjay Gupta | 40000.00 |        4 |\n+--------------+----------+----------+\n7 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "full",
+       "caption": "A window function used directly in WHERE (error expected)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name FROM Employees WHERE ROW_NUMBER() OVER (ORDER BY salary DESC) = 1;"
+       ],
+       "statements": [
+        "SELECT emp_name FROM Employees WHERE ROW_NUMBER() OVER (ORDER BY salary DESC) = 1;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name FROM Employees WHERE ROW_NUMBER() OVER (ORDER BY salary DESC) = 1;",
+         "out": "ERROR 3593 (HY000): You cannot use the window function 'row_number' in this context.'"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "num": 9,
+   "sections": [
+    {
+     "heading": "Correlated subqueries in WHERE",
+     "note": "The inner query uses a column of the outer query, so it runs once for every outer row.",
+     "blocks": [
+      {
+       "width": "half",
+       "caption": "Non-correlated: above the company average",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, dept_id, salary",
+        "FROM Employees",
+        "WHERE salary > (SELECT AVG(salary)",
+        "                FROM Employees);"
+       ],
+       "statements": [
+        "SELECT emp_name, dept_id, salary\nFROM Employees\nWHERE salary > (SELECT AVG(salary)\n                FROM Employees);"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, dept_id, salary\nFROM Employees\nWHERE salary > (SELECT AVG(salary)\n                FROM Employees);",
+         "out": "+--------------+---------+----------+\n| emp_name     | dept_id | salary   |\n+--------------+---------+----------+\n| Divya Sharma |      10 | 62000.00 |\n| Priya Nair   |      20 | 71000.00 |\n| Meena Iyer   |      30 | 85000.00 |\n| Anita Desai  |      40 | 91000.00 |\n| Suresh Babu  |      50 | 64000.00 |\n+--------------+---------+----------+\n5 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Correlated: above their own department average",
+       "db": "company_hr",
+       "sql": [
+        "SELECT e1.emp_name, e1.dept_id, e1.salary",
+        "FROM Employees e1",
+        "WHERE e1.salary > (SELECT AVG(e2.salary)",
+        "                   FROM Employees e2",
+        "                   WHERE e2.dept_id = e1.dept_id);"
+       ],
+       "statements": [
+        "SELECT e1.emp_name, e1.dept_id, e1.salary\nFROM Employees e1\nWHERE e1.salary > (SELECT AVG(e2.salary)\n                   FROM Employees e2\n                   WHERE e2.dept_id = e1.dept_id);"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT e1.emp_name, e1.dept_id, e1.salary\nFROM Employees e1\nWHERE e1.salary > (SELECT AVG(e2.salary)\n                   FROM Employees e2\n                   WHERE e2.dept_id = e1.dept_id);",
+         "out": "+--------------+---------+----------+\n| emp_name     | dept_id | salary   |\n+--------------+---------+----------+\n| Divya Sharma |      10 | 62000.00 |\n| Priya Nair   |      20 | 71000.00 |\n| Meena Iyer   |      30 | 85000.00 |\n| Anita Desai  |      40 | 91000.00 |\n| Suresh Babu  |      50 | 64000.00 |\n+--------------+---------+----------+\n5 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Highest-paid employee of each department",
+       "db": "company_hr",
+       "sql": [
+        "SELECT e1.emp_name, e1.dept_id, e1.salary",
+        "FROM Employees e1",
+        "WHERE e1.salary = (SELECT MAX(e2.salary)",
+        "                   FROM Employees e2",
+        "                   WHERE e2.dept_id = e1.dept_id);"
+       ],
+       "statements": [
+        "SELECT e1.emp_name, e1.dept_id, e1.salary\nFROM Employees e1\nWHERE e1.salary = (SELECT MAX(e2.salary)\n                   FROM Employees e2\n                   WHERE e2.dept_id = e1.dept_id);"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT e1.emp_name, e1.dept_id, e1.salary\nFROM Employees e1\nWHERE e1.salary = (SELECT MAX(e2.salary)\n                   FROM Employees e2\n                   WHERE e2.dept_id = e1.dept_id);",
+         "out": "+--------------+---------+----------+\n| emp_name     | dept_id | salary   |\n+--------------+---------+----------+\n| Divya Sharma |      10 | 62000.00 |\n| Priya Nair   |      20 | 71000.00 |\n| Meena Iyer   |      30 | 85000.00 |\n| Anita Desai  |      40 | 91000.00 |\n| Suresh Babu  |      50 | 64000.00 |\n+--------------+---------+----------+\n5 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Most recently hired in each department",
+       "db": "company_hr",
+       "sql": [
+        "SELECT e1.emp_name, e1.dept_id, e1.hire_date",
+        "FROM Employees e1",
+        "WHERE e1.hire_date = (",
+        "      SELECT MAX(e2.hire_date)",
+        "      FROM Employees e2",
+        "      WHERE e2.dept_id = e1.dept_id);"
+       ],
+       "statements": [
+        "SELECT e1.emp_name, e1.dept_id, e1.hire_date\nFROM Employees e1\nWHERE e1.hire_date = (\n      SELECT MAX(e2.hire_date)\n      FROM Employees e2\n      WHERE e2.dept_id = e1.dept_id);"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT e1.emp_name, e1.dept_id, e1.hire_date\nFROM Employees e1\nWHERE e1.hire_date = (\n      SELECT MAX(e2.hire_date)\n      FROM Employees e2\n      WHERE e2.dept_id = e1.dept_id);",
+         "out": "+--------------+---------+------------+\n| emp_name     | dept_id | hire_date  |\n+--------------+---------+------------+\n| arun kumar   |      10 | 2021-06-01 |\n| sanjay Gupta |      20 | 2023-02-01 |\n| Kiran Rao    |      30 | 2021-09-09 |\n| Vikram Singh |      40 | 2022-01-14 |\n| Neha Joshi   |      50 | 2020-07-07 |\n+--------------+---------+------------+\n5 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Nth highest salary (N = 3)",
+       "db": "company_hr",
+       "sql": [
+        "SELECT emp_name, salary FROM Employees e1",
+        "WHERE 2 = (SELECT COUNT(DISTINCT e2.salary)",
+        "           FROM Employees e2",
+        "           WHERE e2.salary > e1.salary);"
+       ],
+       "statements": [
+        "SELECT emp_name, salary FROM Employees e1\nWHERE 2 = (SELECT COUNT(DISTINCT e2.salary)\n           FROM Employees e2\n           WHERE e2.salary > e1.salary);"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT emp_name, salary FROM Employees e1\nWHERE 2 = (SELECT COUNT(DISTINCT e2.salary)\n           FROM Employees e2\n           WHERE e2.salary > e1.salary);",
+         "out": "+------------+----------+\n| emp_name   | salary   |\n+------------+----------+\n| Priya Nair | 71000.00 |\n+------------+----------+\n1 row in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Top two earners of each department",
+       "db": "company_hr",
+       "sql": [
+        "SELECT e1.emp_name, e1.dept_id, e1.salary",
+        "FROM Employees e1",
+        "WHERE (SELECT COUNT(*) FROM Employees e2",
+        "       WHERE e2.dept_id = e1.dept_id",
+        "         AND e2.salary > e1.salary) < 2",
+        "  AND e1.dept_id <= 30",
+        "ORDER BY e1.dept_id, e1.salary DESC;"
+       ],
+       "statements": [
+        "SELECT e1.emp_name, e1.dept_id, e1.salary\nFROM Employees e1\nWHERE (SELECT COUNT(*) FROM Employees e2\n       WHERE e2.dept_id = e1.dept_id\n         AND e2.salary > e1.salary) < 2\n  AND e1.dept_id <= 30\nORDER BY e1.dept_id, e1.salary DESC;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT e1.emp_name, e1.dept_id, e1.salary\nFROM Employees e1\nWHERE (SELECT COUNT(*) FROM Employees e2\n       WHERE e2.dept_id = e1.dept_id\n         AND e2.salary > e1.salary) < 2\n  AND e1.dept_id <= 30\nORDER BY e1.dept_id, e1.salary DESC;",
+         "out": "+--------------+---------+----------+\n| emp_name     | dept_id | salary   |\n+--------------+---------+----------+\n| Divya Sharma |      10 | 62000.00 |\n| arun kumar   |      10 | 55000.00 |\n| Priya Nair   |      20 | 71000.00 |\n| ROHAN VERMA  |      20 | 48000.00 |\n| Meena Iyer   |      30 | 85000.00 |\n| Kiran Rao    |      30 | 53000.00 |\n+--------------+---------+----------+\n6 rows in set (0.00 sec)"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Correlated subqueries in the SELECT list",
+     "note": "",
+     "blocks": [
+      {
+       "width": "full",
+       "caption": "Projects and hours of every employee",
+       "db": "company_hr",
+       "sql": [
+        "SELECT e.emp_name,",
+        "       (SELECT COUNT(*) FROM Emp_Projects ep WHERE ep.emp_id = e.emp_id)          AS projects,",
+        "       (SELECT IFNULL(SUM(hours), 0) FROM Emp_Projects ep WHERE ep.emp_id = e.emp_id) AS hours",
+        "FROM Employees e WHERE e.emp_id <= 106 OR e.emp_id >= 111;"
+       ],
+       "statements": [
+        "SELECT e.emp_name,\n       (SELECT COUNT(*) FROM Emp_Projects ep WHERE ep.emp_id = e.emp_id)          AS projects,\n       (SELECT IFNULL(SUM(hours), 0) FROM Emp_Projects ep WHERE ep.emp_id = e.emp_id) AS hours\nFROM Employees e WHERE e.emp_id <= 106 OR e.emp_id >= 111;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT e.emp_name,\n       (SELECT COUNT(*) FROM Emp_Projects ep WHERE ep.emp_id = e.emp_id)          AS projects,\n       (SELECT IFNULL(SUM(hours), 0) FROM Emp_Projects ep WHERE ep.emp_id = e.emp_id) AS hours\nFROM Employees e WHERE e.emp_id <= 106 OR e.emp_id >= 111;",
+         "out": "+---------------+----------+-------+\n| emp_name      | projects | hours |\n+---------------+----------+-------+\n| arun kumar    |        2 |   180 |\n| Divya Sharma  |        1 |   160 |\n| ROHAN VERMA   |        1 |   140 |\n| Priya Nair    |        2 |   220 |\n| sanjay Gupta  |        1 |    90 |\n| Meena Iyer    |        1 |   100 |\n| Suresh Babu   |        0 |     0 |\n| Lakshmi Menon |        0 |     0 |\n+---------------+----------+-------+\n8 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "full",
+       "caption": "Headcount and top earner of each department",
+       "db": "company_hr",
+       "sql": [
+        "SELECT d.dept_name,",
+        "       (SELECT COUNT(*) FROM Employees e WHERE e.dept_id = d.dept_id) AS headcount,",
+        "       (SELECT e.emp_name FROM Employees e WHERE e.dept_id = d.dept_id",
+        "         ORDER BY e.salary DESC LIMIT 1) AS top_earner",
+        "FROM Departments d;"
+       ],
+       "statements": [
+        "SELECT d.dept_name,\n       (SELECT COUNT(*) FROM Employees e WHERE e.dept_id = d.dept_id) AS headcount,\n       (SELECT e.emp_name FROM Employees e WHERE e.dept_id = d.dept_id\n         ORDER BY e.salary DESC LIMIT 1) AS top_earner\nFROM Departments d;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT d.dept_name,\n       (SELECT COUNT(*) FROM Employees e WHERE e.dept_id = d.dept_id) AS headcount,\n       (SELECT e.emp_name FROM Employees e WHERE e.dept_id = d.dept_id\n         ORDER BY e.salary DESC LIMIT 1) AS top_earner\nFROM Departments d;",
+         "out": "+-----------+-----------+--------------+\n| dept_name | headcount | top_earner   |\n+-----------+-----------+--------------+\n| Computing |         2 | Divya Sharma |\n| DSBS      |         3 | Priya Nair   |\n| Finance   |         2 | Anita Desai  |\n| HR        |         2 | Meena Iyer   |\n| Marketing |         2 | Suresh Babu  |\n| Research  |         0 | NULL         |\n+-----------+-----------+--------------+\n6 rows in set (0.00 sec)"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "EXISTS and NOT EXISTS",
+     "note": "",
+     "blocks": [
+      {
+       "width": "half",
+       "caption": "EXISTS: employees with at least one project",
+       "db": "company_hr",
+       "sql": [
+        "SELECT e.emp_name FROM Employees e",
+        "WHERE EXISTS (SELECT 1 FROM Emp_Projects ep",
+        "              WHERE ep.emp_id = e.emp_id)",
+        "  AND e.dept_id >= 30;"
+       ],
+       "statements": [
+        "SELECT e.emp_name FROM Employees e\nWHERE EXISTS (SELECT 1 FROM Emp_Projects ep\n              WHERE ep.emp_id = e.emp_id)\n  AND e.dept_id >= 30;"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT e.emp_name FROM Employees e\nWHERE EXISTS (SELECT 1 FROM Emp_Projects ep\n              WHERE ep.emp_id = e.emp_id)\n  AND e.dept_id >= 30;",
+         "out": "+--------------+\n| emp_name     |\n+--------------+\n| Meena Iyer   |\n| Kiran Rao    |\n| Anita Desai  |\n| Vikram Singh |\n| Neha Joshi   |\n+--------------+\n5 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "NOT EXISTS: projects nobody is assigned to",
+       "db": "company_hr",
+       "sql": [
+        "SELECT p.project_name FROM Projects p",
+        "WHERE NOT EXISTS (",
+        "      SELECT 1 FROM Emp_Projects ep",
+        "      WHERE ep.project_id = p.project_id);"
+       ],
+       "statements": [
+        "SELECT p.project_name FROM Projects p\nWHERE NOT EXISTS (\n      SELECT 1 FROM Emp_Projects ep\n      WHERE ep.project_id = p.project_id);"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT p.project_name FROM Projects p\nWHERE NOT EXISTS (\n      SELECT 1 FROM Emp_Projects ep\n      WHERE ep.project_id = p.project_id);",
+         "out": "+--------------+\n| project_name |\n+--------------+\n| AI Chatbot   |\n+--------------+\n1 row in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "NOT IN returns no rows when the list has a NULL",
+       "db": "company_hr",
+       "sql": [
+        "SELECT dept_name FROM Departments",
+        "WHERE dept_id NOT IN",
+        "      (SELECT dept_id FROM Employees);"
+       ],
+       "statements": [
+        "SELECT dept_name FROM Departments\nWHERE dept_id NOT IN\n      (SELECT dept_id FROM Employees);"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT dept_name FROM Departments\nWHERE dept_id NOT IN\n      (SELECT dept_id FROM Employees);",
+         "out": "Empty set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "NOT EXISTS gives the correct answer",
+       "db": "company_hr",
+       "sql": [
+        "SELECT d.dept_name FROM Departments d",
+        "WHERE NOT EXISTS (SELECT 1 FROM Employees e",
+        "                  WHERE e.dept_id = d.dept_id);"
+       ],
+       "statements": [
+        "SELECT d.dept_name FROM Departments d\nWHERE NOT EXISTS (SELECT 1 FROM Employees e\n                  WHERE e.dept_id = d.dept_id);"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT d.dept_name FROM Departments d\nWHERE NOT EXISTS (SELECT 1 FROM Employees e\n                  WHERE e.dept_id = d.dept_id);",
+         "out": "+-----------+\n| dept_name |\n+-----------+\n| Research  |\n+-----------+\n1 row in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Working on another department's project",
+       "db": "company_hr",
+       "sql": [
+        "SELECT DISTINCT e.emp_name, e.dept_id",
+        "FROM Employees e",
+        "WHERE EXISTS (",
+        "  SELECT 1 FROM Emp_Projects ep",
+        "  JOIN Projects p",
+        "    ON ep.project_id = p.project_id",
+        "  WHERE ep.emp_id = e.emp_id",
+        "    AND p.dept_id <> e.dept_id);"
+       ],
+       "statements": [
+        "SELECT DISTINCT e.emp_name, e.dept_id\nFROM Employees e\nWHERE EXISTS (\n  SELECT 1 FROM Emp_Projects ep\n  JOIN Projects p\n    ON ep.project_id = p.project_id\n  WHERE ep.emp_id = e.emp_id\n    AND p.dept_id <> e.dept_id);"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT DISTINCT e.emp_name, e.dept_id\nFROM Employees e\nWHERE EXISTS (\n  SELECT 1 FROM Emp_Projects ep\n  JOIN Projects p\n    ON ep.project_id = p.project_id\n  WHERE ep.emp_id = e.emp_id\n    AND p.dept_id <> e.dept_id);",
+         "out": "+------------+---------+\n| emp_name   | dept_id |\n+------------+---------+\n| Priya Nair |      20 |\n| arun kumar |      10 |\n+------------+---------+\n2 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Departments where every employee is on a project",
+       "db": "company_hr",
+       "sql": [
+        "SELECT d.dept_name FROM Departments d",
+        "WHERE EXISTS (SELECT 1 FROM Employees e",
+        "              WHERE e.dept_id = d.dept_id)",
+        "  AND NOT EXISTS (",
+        "      SELECT 1 FROM Employees e",
+        "      WHERE e.dept_id = d.dept_id",
+        "        AND NOT EXISTS (",
+        "            SELECT 1 FROM Emp_Projects ep",
+        "            WHERE ep.emp_id = e.emp_id));"
+       ],
+       "statements": [
+        "SELECT d.dept_name FROM Departments d\nWHERE EXISTS (SELECT 1 FROM Employees e\n              WHERE e.dept_id = d.dept_id)\n  AND NOT EXISTS (\n      SELECT 1 FROM Employees e\n      WHERE e.dept_id = d.dept_id\n        AND NOT EXISTS (\n            SELECT 1 FROM Emp_Projects ep\n            WHERE ep.emp_id = e.emp_id));"
+       ],
+       "results": [
+        {
+         "stmt": "SELECT d.dept_name FROM Departments d\nWHERE EXISTS (SELECT 1 FROM Employees e\n              WHERE e.dept_id = d.dept_id)\n  AND NOT EXISTS (\n      SELECT 1 FROM Employees e\n      WHERE e.dept_id = d.dept_id\n        AND NOT EXISTS (\n            SELECT 1 FROM Emp_Projects ep\n            WHERE ep.emp_id = e.emp_id));",
+         "out": "+-----------+\n| dept_name |\n+-----------+\n| Computing |\n| DSBS      |\n| Finance   |\n| HR        |\n+-----------+\n4 rows in set (0.00 sec)"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Correlated UPDATE and DELETE",
+     "note": "A copy of Employees, Emp_Copy, is changed so that the base table stays the same.",
+     "blocks": [
+      {
+       "width": "full",
+       "caption": "10% raise for everyone below their own department average",
+       "db": "company_hr",
+       "sql": [
+        "CREATE TABLE Emp_Copy AS",
+        "  SELECT emp_id, emp_name, dept_id, salary FROM Employees WHERE dept_id >= 30 OR dept_id IS NULL;",
+        "UPDATE Emp_Copy c SET salary = salary * 1.10",
+        "WHERE salary < (SELECT AVG(e.salary) FROM Employees e WHERE e.dept_id = c.dept_id);",
+        "SELECT * FROM Emp_Copy;"
+       ],
+       "statements": [
+        "CREATE TABLE Emp_Copy AS\n  SELECT emp_id, emp_name, dept_id, salary FROM Employees WHERE dept_id >= 30 OR dept_id IS NULL;",
+        "UPDATE Emp_Copy c SET salary = salary * 1.10\nWHERE salary < (SELECT AVG(e.salary) FROM Employees e WHERE e.dept_id = c.dept_id);",
+        "SELECT * FROM Emp_Copy;"
+       ],
+       "results": [
+        {
+         "stmt": "CREATE TABLE Emp_Copy AS\n  SELECT emp_id, emp_name, dept_id, salary FROM Employees WHERE dept_id >= 30 OR dept_id IS NULL;",
+         "out": "Query OK, 7 rows affected (0.04 sec)\nRecords: 7  Duplicates: 0  Warnings: 0"
+        },
+        {
+         "stmt": "UPDATE Emp_Copy c SET salary = salary * 1.10\nWHERE salary < (SELECT AVG(e.salary) FROM Employees e WHERE e.dept_id = c.dept_id);",
+         "out": "Query OK, 3 rows affected (0.01 sec)\nRows matched: 3  Changed: 3  Warnings: 0"
+        },
+        {
+         "stmt": "SELECT * FROM Emp_Copy;",
+         "out": "+--------+---------------+---------+----------+\n| emp_id | emp_name      | dept_id | salary   |\n+--------+---------------+---------+----------+\n|    112 | Lakshmi Menon |    NULL | 39000.00 |\n|    106 | Meena Iyer    |      30 | 85000.00 |\n|    107 | Kiran Rao     |      30 | 58300.00 |\n|    108 | Anita Desai   |      40 | 91000.00 |\n|    109 | Vikram Singh  |      40 | 50600.00 |\n|    110 | Neha Joshi    |      50 | 63800.00 |\n|    111 | Suresh Babu   |      50 | 64000.00 |\n+--------+---------------+---------+----------+\n7 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Fill a new column from another table",
+       "db": "company_hr",
+       "sql": [
+        "ALTER TABLE Emp_Copy ADD COLUMN hours INT;",
+        "UPDATE Emp_Copy c",
+        "SET hours = (SELECT SUM(ep.hours)",
+        "             FROM Emp_Projects ep",
+        "             WHERE ep.emp_id = c.emp_id);",
+        "SELECT emp_name, hours FROM Emp_Copy;"
+       ],
+       "statements": [
+        "ALTER TABLE Emp_Copy ADD COLUMN hours INT;",
+        "UPDATE Emp_Copy c\nSET hours = (SELECT SUM(ep.hours)\n             FROM Emp_Projects ep\n             WHERE ep.emp_id = c.emp_id);",
+        "SELECT emp_name, hours FROM Emp_Copy;"
+       ],
+       "results": [
+        {
+         "stmt": "ALTER TABLE Emp_Copy ADD COLUMN hours INT;",
+         "out": "Query OK, 0 rows affected (0.02 sec)\nRecords: 0  Duplicates: 0  Warnings: 0"
+        },
+        {
+         "stmt": "UPDATE Emp_Copy c\nSET hours = (SELECT SUM(ep.hours)\n             FROM Emp_Projects ep\n             WHERE ep.emp_id = c.emp_id);",
+         "out": "Query OK, 5 rows affected (0.01 sec)\nRows matched: 7  Changed: 5  Warnings: 0"
+        },
+        {
+         "stmt": "SELECT emp_name, hours FROM Emp_Copy;",
+         "out": "+---------------+-------+\n| emp_name      | hours |\n+---------------+-------+\n| Lakshmi Menon |  NULL |\n| Meena Iyer    |   100 |\n| Kiran Rao     |    80 |\n| Anita Desai   |   150 |\n| Vikram Singh  |   110 |\n| Neha Joshi    |   130 |\n| Suresh Babu   |  NULL |\n+---------------+-------+\n7 rows in set (0.00 sec)"
+        }
+       ]
+      },
+      {
+       "width": "half",
+       "caption": "Correlated DELETE: remove those on no project",
+       "db": "company_hr",
+       "sql": [
+        "DELETE FROM Emp_Copy c",
+        "WHERE NOT EXISTS (",
+        "      SELECT 1 FROM Emp_Projects ep",
+        "      WHERE ep.emp_id = c.emp_id);",
+        "SELECT COUNT(*) AS remaining FROM Emp_Copy;",
+        "DROP TABLE Emp_Copy;"
+       ],
+       "statements": [
+        "DELETE FROM Emp_Copy c\nWHERE NOT EXISTS (\n      SELECT 1 FROM Emp_Projects ep\n      WHERE ep.emp_id = c.emp_id);",
+        "SELECT COUNT(*) AS remaining FROM Emp_Copy;",
+        "DROP TABLE Emp_Copy;"
+       ],
+       "results": [
+        {
+         "stmt": "DELETE FROM Emp_Copy c\nWHERE NOT EXISTS (\n      SELECT 1 FROM Emp_Projects ep\n      WHERE ep.emp_id = c.emp_id);",
+         "out": "Query OK, 2 rows affected (0.00 sec)"
+        },
+        {
+         "stmt": "SELECT COUNT(*) AS remaining FROM Emp_Copy;",
+         "out": "+-----------+\n| remaining |\n+-----------+\n|         5 |\n+-----------+\n1 row in set (0.00 sec)"
+        },
+        {
+         "stmt": "DROP TABLE Emp_Copy;",
+         "out": "Query OK, 0 rows affected (0.03 sec)"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

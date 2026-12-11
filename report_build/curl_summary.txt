@@ -1,0 +1,1 @@
+{"data":{"total":18276,"count":21,"largest":2170,"average":870.29},"mongo":["db.expenses.aggregate([\n  { $match: {} },\n  { $group: { _id: null, total: { $sum: \"$amount\" }, count: { $sum: 1 }, average: { $avg: \"$amount\" }, largest: { $max: \"$amount\" } } },\n  { $project: { _id: 0, total: 1, count: 1, largest: 1, average: { $round: [\"$average\", 2] } } }\n])"]}

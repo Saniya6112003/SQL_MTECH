@@ -1,0 +1,16 @@
+TC-01  PASS  Create a valid expense (POST)                201 Created, tags=["test","office"]
+TC-02  PASS  Reject short title and zero amount           400 Title must be at least 2 characters; Amount must be greater than 0
+TC-03  PASS  Reject a category outside the enum           400 Gold is not a valid category
+TC-04  PASS  Read one expense by _id (findOne)            200 db.expenses.findOne({ _id: ObjectId("6afc63a84...
+TC-05  PASS  Malformed _id gives a clean error            400 Invalid expense id
+TC-06  PASS  Unknown but valid _id                        404 Expense 6afab68cfa7b34ce18acf000 not found
+TC-07  PASS  Update the amount (PUT, $set)                200 amount=240
+TC-08  PASS  Update is validated (runValidators)          400 Amount must be greater than 0
+TC-09  PASS  Case-insensitive search ($regex, $or)        3 matches, all contain "lunch"
+TC-10  PASS  Category + date range filter ($gte/$lte)     2 Bills rows from Sep to Nov
+TC-11  PASS  Pagination and sort (skip, limit)            page 2 of 5, 5 rows, amounts descending
+TC-12  PASS  Summary aggregation counts the new row       count 21 -> 22, total=18516
+TC-13  PASS  Delete the expense (deleteOne)               200 count back to 21
+TC-14  PASS  Unknown API route                            404 Route GET /api/nothing-here not found
+
+14 of 14 tests passed

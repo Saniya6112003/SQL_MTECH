@@ -1,0 +1,12 @@
+
+Name     Status StartType
+----     ------ ---------
+MongoDB Running Automatic
+
+
+
+db version v9.0.4
+Build Info: {
+    "version": "9.0.4",
+v20.10.0
+10.2.5

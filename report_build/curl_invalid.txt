@@ -1,0 +1,1 @@
+{"error":"Validation failed","details":["Title must be at least 2 characters","Amount must be greater than 0","Gold is not a valid category"]}

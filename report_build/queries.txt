@@ -1,0 +1,1023 @@
+# Query spec for the report.
+# "## Tn" starts a tutorial, "### heading" starts a sub-section,
+# "@ width | caption | options" starts a query window (width = half, full or hidden).
+# Options: db=-  (no default database)   note=text shown under the heading is set with "> text".
+
+@ hidden | reset | db=-
+DROP DATABASE IF EXISTS company_hr;
+DROP DATABASE IF EXISTS hr_test;
+
+## T1
+### Creating and dropping databases (DDL)
+@ half | Create a test database and list all databases | db=-
+CREATE DATABASE hr_test;
+SHOW DATABASES;
+
+@ half | Drop the test database, then create and select company_hr | db=-
+DROP DATABASE hr_test;
+CREATE DATABASE company_hr;
+USE company_hr;
+
+### Data and data types
+@ full | Literal values of the common SQL data types | db=company_hr
+SELECT 101 AS int_value, 'Hello SQL' AS string_value,
+       55000.75 AS decimal_value, CURDATE() AS date_value,
+       TRUE AS boolean_value;
+
+### Creating the relations with constraints
+> Constraints used: PRIMARY KEY, NOT NULL, UNIQUE, DEFAULT, CHECK and FOREIGN KEY.
+@ half | Parent table Departments
+CREATE TABLE Departments (
+    dept_id   INT PRIMARY KEY,
+    dept_name VARCHAR(50) NOT NULL UNIQUE,
+    location  VARCHAR(50) DEFAULT 'Chennai'
+);
+
+@ half | Child table Employees with every constraint type
+CREATE TABLE Employees (
+    emp_id     INT PRIMARY KEY,
+    emp_name   VARCHAR(50) NOT NULL,
+    gender     CHAR(1) CHECK (gender IN ('M','F')),
+    dob        DATE,
+    hire_date  DATE NOT NULL,
+    salary     DECIMAL(10,2) CHECK (salary > 0),
+    commission DECIMAL(10,2) DEFAULT NULL,
+    email      VARCHAR(100) UNIQUE,
+    dept_id    INT,
+    FOREIGN KEY (dept_id)
+        REFERENCES Departments(dept_id)
+);
+
+@ half | Structure of the Employees relation (DESCRIBE)
+DESCRIBE Employees;
+
+@ half | Composite primary key on two columns
+CREATE TABLE Emp_Skills (
+    emp_id INT, skill VARCHAR(30), level_no INT,
+    PRIMARY KEY (emp_id, skill));
+DESCRIBE Emp_Skills;
+DROP TABLE Emp_Skills;
+
+@ full | Insert five departments and twelve employees
+INSERT INTO Departments (dept_id, dept_name, location) VALUES
+(10, 'Computing', 'Chennai'), (20, 'DSBS', 'Chennai'), (30, 'HR', 'Bengaluru'),
+(40, 'Finance', 'Mumbai'), (50, 'Marketing', 'Delhi');
+INSERT INTO Employees VALUES
+(101, 'arun kumar',    'M', '1998-05-14', '2021-06-01', 55000, NULL, 'arun.kumar@corp.com',    10),
+(102, 'Divya Sharma',  'F', '1997-11-23', '2020-03-15', 62000, 3500, 'divya.sharma@corp.com',  10),
+(103, 'ROHAN VERMA',   'M', '1999-01-09', '2022-08-19', 48000, NULL, 'rohan.verma@corp.com',   20),
+(104, 'Priya Nair',    'F', '1996-07-30', '2019-01-10', 71000, 5000, 'priya.nair@corp.com',    20),
+(105, 'sanjay Gupta',  'M', '2000-03-17', '2023-02-01', 40000, NULL, 'sanjay.gupta@corp.com',  20),
+(106, 'Meena Iyer',    'F', '1995-09-05', '2018-11-21', 85000, 7000, 'meena.iyer@corp.com',    30),
+(107, 'Kiran Rao',     'M', '1998-12-01', '2021-09-09', 53000, NULL, 'kiran.rao@corp.com',     30),
+(108, 'Anita Desai',   'F', '1994-04-22', '2017-05-30', 91000, 8500, 'anita.desai@corp.com',   40),
+(109, 'Vikram Singh',  'M', '1999-08-08', '2022-01-14', 46000, NULL, 'vikram.singh@corp.com',  40),
+(110, 'Neha Joshi',    'F', '1997-02-27', '2020-07-07', 58000, 2500, 'neha.joshi@corp.com',    50),
+(111, 'Suresh Babu',   'M', '1996-10-19', '2019-12-12', 64000, NULL, 'suresh.babu@corp.com',   50),
+(112, 'Lakshmi Menon', 'F', '2000-06-15', '2023-06-20', 39000, NULL, 'lakshmi.menon@corp.com', NULL);
+
+### Basic SELECT and the WHERE clause
+@ full | Display all records of the Employees table
+SELECT * FROM Employees;
+
+@ half | Projection: selected columns, with aliases and arithmetic
+SELECT emp_name AS name, salary,
+       salary * 12 AS annual_salary
+FROM Employees;
+
+@ half | Each location once (DISTINCT)
+SELECT DISTINCT location FROM Departments;
+
+@ half | WHERE with equality
+SELECT emp_id, emp_name, dept_id
+FROM Employees WHERE dept_id = 20;
+
+@ half | WHERE with a comparison operator
+SELECT emp_name, salary
+FROM Employees WHERE salary > 70000;
+
+### DML: INSERT, UPDATE and DELETE
+> A scratch table, Interns, is used so that Employees is not changed.
+@ half | Single-row and multi-row INSERT
+CREATE TABLE Interns (intern_id INT PRIMARY KEY,
+  intern_name VARCHAR(40), stipend DECIMAL(8,2),
+  dept_id INT);
+INSERT INTO Interns VALUES (1, 'Asha', 12000, 10);
+INSERT INTO Interns VALUES (2, 'Ravi', 10000, 20),
+  (3, 'Farah', 11000, 20), (4, 'Joel', 9000, 30);
+SELECT * FROM Interns;
+
+@ half | UPDATE one row, then several rows
+UPDATE Interns SET stipend = 15000
+WHERE intern_id = 1;
+UPDATE Interns SET stipend = stipend + 2000
+WHERE dept_id = 20;
+SELECT * FROM Interns;
+
+@ half | DELETE one row, then rows matching a condition
+DELETE FROM Interns WHERE intern_id = 4;
+DELETE FROM Interns WHERE stipend < 13000;
+SELECT * FROM Interns;
+
+@ half | Duplicate primary key (error expected)
+INSERT INTO Interns
+VALUES (1, 'Repeat', 9000, 10);
+
+### DDL: ALTER, RENAME, TRUNCATE and DROP
+@ full | ADD, MODIFY, RENAME and DROP a column, then check the structure
+ALTER TABLE Interns ADD COLUMN college VARCHAR(40) DEFAULT 'SRM';
+ALTER TABLE Interns MODIFY COLUMN intern_name VARCHAR(60);
+ALTER TABLE Interns RENAME COLUMN stipend TO monthly_stipend;
+ALTER TABLE Interns DROP COLUMN dept_id;
+DESCRIBE Interns;
+
+@ full | Rename, truncate and drop the table
+RENAME TABLE Interns TO Trainees;
+TRUNCATE TABLE Trainees;
+SELECT * FROM Trainees;
+DROP TABLE Trainees;
+DROP TABLE IF EXISTS Trainees;
+
+## T2
+### Comparison operators (=, <>, >, <, >=, <=)
+@ half | Equal to (=)
+SELECT emp_name, dept_id FROM Employees
+WHERE dept_id = 40;
+
+@ half | Not equal to (<>)
+SELECT dept_name, location FROM Departments
+WHERE location <> 'Chennai';
+
+@ half | Less than (<) and less than or equal (<=)
+SELECT emp_name, salary FROM Employees
+WHERE salary < 46000 OR salary <= 39000;
+
+@ half | Greater than or equal (>=) on a date
+SELECT emp_name, hire_date FROM Employees
+WHERE hire_date >= '2022-01-01';
+
+### Compound search conditions (AND, OR, NOT)
+@ half | AND: both conditions must be true
+SELECT emp_name, dept_id, salary
+FROM Employees
+WHERE dept_id = 20 AND salary > 45000;
+
+@ half | OR: either condition may be true
+SELECT emp_name, dept_id, commission
+FROM Employees
+WHERE dept_id = 30 OR commission > 5000;
+
+@ half | NOT: the NULL dept_id row is not returned
+SELECT emp_name, dept_id FROM Employees
+WHERE NOT dept_id <= 20;
+
+@ half | AND and OR together, grouped with brackets
+SELECT emp_name, gender, salary, dept_id
+FROM Employees
+WHERE (gender = 'F' AND salary > 60000)
+   OR dept_id = 40;
+
+### Date functions
+@ half | Current date and time
+SELECT CURDATE() AS today, CURTIME() AS time_now,
+       NOW() AS date_time;
+
+@ half | Parts of a date (YEAR, MONTH, DAY)
+SELECT emp_name, YEAR(hire_date) AS yr,
+       MONTH(hire_date) AS mon, DAY(hire_date) AS dy
+FROM Employees WHERE dept_id <= 30;
+
+@ full | Month and weekday names (MONTHNAME, DAYNAME)
+SELECT emp_name, hire_date, MONTHNAME(hire_date) AS month_name,
+       DAYNAME(hire_date) AS day_name
+FROM Employees WHERE dept_id >= 30;
+
+@ full | Date arithmetic (DATE_ADD, DATE_SUB) and differences (DATEDIFF, TIMESTAMPDIFF)
+SELECT emp_name, hire_date,
+       DATE_ADD(hire_date, INTERVAL 90 DAY)          AS probation_end,
+       DATE_SUB(hire_date, INTERVAL 1 MONTH)         AS offer_date,
+       DATEDIFF(CURDATE(), hire_date)                AS days_worked,
+       TIMESTAMPDIFF(YEAR, hire_date, CURDATE())     AS years_service
+FROM Employees WHERE dept_id <= 20;
+
+@ half | Filtering rows by year (YEAR in WHERE)
+SELECT emp_name, hire_date FROM Employees
+WHERE YEAR(hire_date) = 2022;
+
+### LIMIT
+@ half | Top three salaries (ORDER BY with LIMIT)
+SELECT emp_name, salary FROM Employees
+ORDER BY salary DESC LIMIT 3;
+
+@ half | Page 2 with four rows per page (LIMIT ... OFFSET)
+SELECT emp_id, emp_name FROM Employees
+ORDER BY emp_id LIMIT 4 OFFSET 4;
+
+## T3
+### Constraints in use
+> Each statement below deliberately breaks one constraint; MySQL rejects it.
+@ full | NOT NULL and UNIQUE violations (errors expected)
+INSERT INTO Employees (emp_id, emp_name, hire_date) VALUES (113, NULL, '2024-01-01');
+INSERT INTO Employees (emp_id, emp_name, hire_date, email)
+VALUES (113, 'Copy User', '2024-01-01', 'arun.kumar@corp.com');
+INSERT INTO Departments (dept_id, dept_name) VALUES (60, 'HR');
+
+@ full | PRIMARY KEY and CHECK violations (errors expected)
+INSERT INTO Departments VALUES (10, 'Legal', 'Pune');
+INSERT INTO Employees (emp_id, emp_name, gender, hire_date) VALUES (113, 'Test', 'X', '2024-01-01');
+INSERT INTO Employees (emp_id, emp_name, hire_date, salary) VALUES (113, 'Test', '2024-01-01', -5);
+
+@ full | FOREIGN KEY violations on the child and the parent table (errors expected)
+INSERT INTO Employees (emp_id, emp_name, hire_date, dept_id) VALUES (113, 'Test', '2024-01-01', 999);
+DELETE FROM Departments WHERE dept_id = 10;
+
+@ half | DEFAULT: location is filled in automatically
+INSERT INTO Departments (dept_id, dept_name)
+VALUES (60, 'Legal');
+SELECT * FROM Departments WHERE dept_id = 60;
+DELETE FROM Departments WHERE dept_id = 60;
+
+### Working with NULL values
+@ half | Rows without commission (IS NULL)
+SELECT emp_name, commission FROM Employees
+WHERE commission IS NULL;
+
+@ half | Rows with commission (IS NOT NULL)
+SELECT emp_name, commission FROM Employees
+WHERE commission IS NOT NULL;
+
+@ half | = NULL never matches anything
+SELECT emp_name FROM Employees
+WHERE commission = NULL;
+
+@ full | Replace NULL with IFNULL and COALESCE
+SELECT emp_name, salary, commission,
+       IFNULL(commission, 0)          AS comm_ifnull,
+       salary + COALESCE(commission, 0) AS total_pay
+FROM Employees WHERE dept_id IN (10, 20, 30);
+
+### Wildcard filters with LIKE
+> % matches any number of characters; _ matches exactly one character.
+@ half | Names starting with A
+SELECT emp_name FROM Employees
+WHERE emp_name LIKE 'A%';
+
+@ half | Names containing 'sh'
+SELECT emp_name FROM Employees
+WHERE emp_name LIKE '%sh%';
+
+@ half | Second letter is e (_ wildcard)
+SELECT emp_name FROM Employees
+WHERE emp_name LIKE '_e%';
+
+@ half | Five-letter first name followed by a space
+SELECT emp_name FROM Employees
+WHERE emp_name LIKE '_____ %';
+
+### IN, BETWEEN, LIMIT and comparison operators together
+@ half | List membership (IN)
+SELECT emp_name, dept_id FROM Employees
+WHERE dept_id IN (10, 40);
+
+@ half | Inclusive numeric range (BETWEEN)
+SELECT emp_name, salary FROM Employees
+WHERE salary BETWEEN 50000 AND 65000;
+
+@ half | Date range (BETWEEN)
+SELECT emp_name, hire_date FROM Employees
+WHERE hire_date BETWEEN '2020-01-01'
+                    AND '2021-12-31';
+
+@ half | LIKE, BETWEEN, <> and LIMIT in one query
+SELECT emp_name, salary FROM Employees
+WHERE emp_name LIKE '%a%'
+  AND salary BETWEEN 40000 AND 70000
+  AND dept_id <> 30
+ORDER BY salary DESC LIMIT 3;
+
+### Conversion: TO_DATE, TO_CHAR and TO_NUMBER
+> These are Oracle names; MySQL uses STR_TO_DATE, DATE_FORMAT and CAST.
+@ half | Text to date (STR_TO_DATE = TO_DATE)
+SELECT STR_TO_DATE('15-08-2026', '%d-%m-%Y')
+         AS d1,
+       STR_TO_DATE('Aug 15, 2026', '%b %d, %Y')
+         AS d2;
+
+@ half | Text to number (CAST = TO_NUMBER)
+SELECT CAST('12345' AS UNSIGNED) + 5 AS n1,
+       CAST('450.75' AS DECIMAL(6,2)) * 2 AS n2;
+
+@ full | Date to formatted text (DATE_FORMAT = TO_CHAR)
+SELECT emp_name, DATE_FORMAT(hire_date, '%d/%m/%Y') AS dd_mm_yyyy,
+       DATE_FORMAT(hire_date, '%D %M %Y, %W') AS in_words
+FROM Employees WHERE dept_id = 10;
+
+## T4
+### Operator precedence
+@ half | Arithmetic: * before +, unless brackets are used
+SELECT 10 + 5 * 2 AS without_brackets,
+       (10 + 5) * 2 AS with_brackets;
+
+@ full | Annual pay: commission * 12 is computed first unless bracketed
+SELECT emp_name, salary, commission,
+       salary + commission * 12   AS without_brackets,
+       (salary + commission) * 12 AS with_brackets
+FROM Employees WHERE commission IS NOT NULL;
+
+@ half | AND is evaluated before OR
+SELECT emp_name, dept_id, salary FROM Employees
+WHERE dept_id = 10 OR dept_id = 20
+  AND salary > 60000;
+
+@ half | Brackets change the meaning
+SELECT emp_name, dept_id, salary FROM Employees
+WHERE (dept_id = 10 OR dept_id = 20)
+  AND salary > 60000;
+
+### Number functions: ROUND, TRUNCATE, FLOOR, CEIL
+@ half | ROUND with positive, zero and negative places
+SELECT ROUND(1234.5678, 2) AS r2,
+       ROUND(1234.5678, 0) AS r0,
+       ROUND(1234.5678, -2) AS r_neg2;
+
+@ half | ROUND vs TRUNCATE (Oracle TRUNC)
+SELECT ROUND(45.678, 2)    AS round_val,
+       TRUNCATE(45.678, 2) AS trunc_val,
+       TRUNCATE(45.678, -1) AS trunc_neg;
+
+@ half | FLOOR and CEIL of positive and negative values
+SELECT FLOOR(7.8) AS f1, CEIL(7.2) AS c1,
+       FLOOR(-7.8) AS f2, CEIL(-7.2) AS c2;
+
+@ full | Daily pay rounded and truncated; whole weeks worked (FLOOR)
+SELECT emp_name, salary / 30 AS daily_pay, ROUND(salary / 30, 2) AS rounded,
+       TRUNCATE(salary / 30, 2) AS truncated,
+       FLOOR(DATEDIFF(CURDATE(), hire_date) / 7) AS weeks_worked
+FROM Employees WHERE dept_id = 10;
+
+### String functions
+@ half | Changing case (UPPER, LOWER)
+SELECT emp_name, UPPER(emp_name) AS upper_nm,
+       LOWER(emp_name) AS lower_nm
+FROM Employees WHERE dept_id = 20;
+
+@ half | Position of a character (INSTR)
+SELECT email, INSTR(email, '@') AS at_pos
+FROM Employees WHERE dept_id = 40;
+
+@ full | Splitting an email into username and domain (SUBSTR with INSTR)
+SELECT email,
+       SUBSTR(email, 1, INSTR(email, '@') - 1) AS username,
+       SUBSTR(email, INSTR(email, '@') + 1)    AS domain
+FROM Employees WHERE dept_id IN (30, 50);
+
+@ full | Removing spaces (LTRIM, RTRIM, TRIM) and checking with LENGTH
+SELECT CONCAT('[', LTRIM('   SQL Lab   '), ']') AS ltrim_out,
+       CONCAT('[', RTRIM('   SQL Lab   '), ']') AS rtrim_out,
+       CONCAT('[', TRIM('   SQL Lab   '), ']')  AS trim_out,
+       LENGTH('   SQL Lab   ') AS len_before, LENGTH(TRIM('   SQL Lab   ')) AS len_after;
+
+@ full | Joining text (CONCAT returns NULL if any part is NULL; CONCAT_WS skips NULLs)
+SELECT CONCAT(emp_name, ' earns Rs.', salary) AS label,
+       CONCAT('Commission: ', commission) AS with_concat,
+       CONCAT_WS(' | ', emp_name, commission, dept_id) AS with_concat_ws
+FROM Employees WHERE dept_id = 10;
+
+## T5
+### Date functions with examples
+@ full | Probation end, first appraisal and retirement date (DATE_ADD)
+SELECT emp_name, hire_date,
+       DATE_ADD(hire_date, INTERVAL 90 DAY)   AS probation_end,
+       DATE_ADD(hire_date, INTERVAL 6 MONTH)  AS first_appraisal,
+       DATE_ADD(dob, INTERVAL 60 YEAR)        AS retirement
+FROM Employees WHERE dept_id = 30;
+
+@ full | First salary date, age and experience (LAST_DAY, TIMESTAMPDIFF)
+SELECT emp_name, dob, hire_date,
+       LAST_DAY(hire_date)                       AS first_salary_on,
+       TIMESTAMPDIFF(YEAR, dob, CURDATE())       AS age,
+       TIMESTAMPDIFF(MONTH, hire_date, CURDATE()) AS months_exp
+FROM Employees WHERE dept_id = 40;
+
+@ half | Hired in the last five years (DATE_SUB)
+SELECT emp_name, hire_date FROM Employees
+WHERE hire_date >
+      DATE_SUB(CURDATE(), INTERVAL 5 YEAR);
+
+@ half | Joined on a weekend (DAYOFWEEK: 1 = Sun)
+SELECT emp_name, hire_date,
+       DAYNAME(hire_date) AS day_name
+FROM Employees
+WHERE DAYOFWEEK(hire_date) IN (1, 7);
+
+@ full | Quarter, weekday number and day of year (EXTRACT, WEEKDAY, DAYOFYEAR)
+SELECT emp_name, hire_date, EXTRACT(QUARTER FROM hire_date) AS qtr,
+       WEEKDAY(hire_date) AS weekday_no, DAYOFYEAR(hire_date) AS day_of_year
+FROM Employees WHERE dept_id = 50;
+
+### Conditional statements: CASE, IF, IFNULL and NULLIF
+@ full | Searched CASE: salary band
+SELECT emp_name, salary,
+       CASE WHEN salary >= 80000 THEN 'High'
+            WHEN salary >= 55000 THEN 'Medium'
+            ELSE 'Entry' END AS salary_band
+FROM Employees ORDER BY salary DESC;
+
+@ half | Simple CASE: decode gender codes
+SELECT emp_name,
+       CASE gender WHEN 'M' THEN 'Male'
+                   WHEN 'F' THEN 'Female'
+       END AS gender_text
+FROM Employees WHERE dept_id = 50;
+
+@ half | Department-wise bonus percentage
+SELECT emp_name, dept_id,
+       CASE dept_id WHEN 10 THEN 10
+                    WHEN 20 THEN 8
+                    ELSE 5 END AS bonus_pct
+FROM Employees WHERE dept_id <= 30;
+
+@ half | IF: does the employee earn commission?
+SELECT emp_name,
+       IF(commission IS NULL, 'No', 'Yes')
+         AS earns_commission
+FROM Employees WHERE dept_id IN (10, 20);
+
+@ half | IF: 5% increment only below 50000
+SELECT emp_name, salary,
+       IF(salary < 50000, salary * 1.05, salary)
+         AS new_salary
+FROM Employees WHERE dept_id IN (20, 40);
+
+@ half | IFNULL: employee without a department
+SELECT emp_name,
+       IFNULL(dept_id, 'Not Assigned') AS dept
+FROM Employees WHERE emp_id >= 110;
+
+@ half | NULLIF avoids division by zero
+SELECT NULLIF(5, 5) AS same, NULLIF(5, 3) AS diff,
+       100 / NULLIF(0, 0) AS safe_div;
+
+### BIN, CAST and COALESCE
+@ half | Binary form of numbers (BIN)
+SELECT dept_id, BIN(dept_id) AS dept_bin
+FROM Departments;
+
+@ half | Type conversion with CAST
+SELECT CAST(91000.00 AS SIGNED) AS to_int,
+       CAST(91000.00 AS CHAR) AS to_text,
+       CAST('2026-08-14' AS DATE) AS to_date;
+
+@ full | COALESCE: first non-NULL value in a list
+SELECT emp_name, COALESCE(commission, 0) AS commission,
+       COALESCE(NULL, commission, dept_id, 'none') AS first_non_null
+FROM Employees WHERE emp_id IN (102, 103, 112);
+
+### Sorting with ORDER BY
+@ half | Ascending (default) by salary
+SELECT emp_name, salary FROM Employees
+WHERE dept_id IN (10, 20)
+ORDER BY salary;
+
+@ half | Descending: most recently hired first
+SELECT emp_name, hire_date FROM Employees
+ORDER BY hire_date DESC LIMIT 5;
+
+@ half | Two columns: department ASC, salary DESC
+SELECT emp_name, dept_id, salary
+FROM Employees
+ORDER BY dept_id ASC, salary DESC;
+
+@ half | By a computed alias and by column position
+SELECT emp_name, dept_id,
+       salary * 12 AS annual
+FROM Employees WHERE dept_id >= 40
+ORDER BY annual DESC;
+SELECT emp_name, dept_id, salary
+FROM Employees WHERE dept_id = 50
+ORDER BY 3;
+
+## T6
+### Group (aggregate) functions
+@ half | Three forms of COUNT
+SELECT COUNT(*) AS all_rows,
+       COUNT(commission) AS with_comm,
+       COUNT(DISTINCT dept_id) AS depts
+FROM Employees;
+
+@ half | Total and average salary (SUM, AVG)
+SELECT SUM(salary) AS total_salary,
+       AVG(salary) AS avg_salary
+FROM Employees;
+
+@ half | AVG ignores NULLs
+SELECT AVG(commission) AS avg_earners,
+       AVG(IFNULL(commission, 0)) AS avg_all
+FROM Employees;
+
+@ half | Highest, lowest and the gap (MAX, MIN)
+SELECT MAX(salary) AS highest,
+       MIN(salary) AS lowest,
+       MAX(salary) - MIN(salary) AS gap
+FROM Employees;
+
+### GROUP BY (without HAVING)
+@ half | Employees per department (NULL forms its own group)
+SELECT dept_id, COUNT(*) AS emp_count
+FROM Employees GROUP BY dept_id;
+
+@ full | Salary statistics per department
+SELECT dept_id, SUM(salary) AS total, ROUND(AVG(salary), 2) AS average,
+       MAX(salary) AS highest, MIN(salary) AS lowest
+FROM Employees GROUP BY dept_id;
+
+@ half | Grouping by two columns
+SELECT dept_id, gender, COUNT(*) AS cnt
+FROM Employees WHERE dept_id <= 30
+GROUP BY dept_id, gender;
+
+@ half | Grouping by an expression (year of hiring)
+SELECT YEAR(hire_date) AS hire_year,
+       COUNT(*) AS hires
+FROM Employees
+GROUP BY YEAR(hire_date) ORDER BY hire_year;
+
+### GROUP BY with HAVING
+@ half | Departments with more than two employees
+SELECT dept_id, COUNT(*) AS emp_count
+FROM Employees GROUP BY dept_id
+HAVING COUNT(*) > 2;
+
+@ half | Departments whose average salary is above 60000
+SELECT dept_id, AVG(salary) AS avg_sal
+FROM Employees GROUP BY dept_id
+HAVING AVG(salary) > 60000;
+
+@ half | Two group conditions in HAVING
+SELECT dept_id, SUM(salary) AS bill,
+       MAX(salary) AS top
+FROM Employees GROUP BY dept_id
+HAVING SUM(salary) > 100000
+   AND MAX(salary) > 70000;
+
+@ half | HAVING without GROUP BY (whole table is one group)
+SELECT COUNT(*) AS n, AVG(salary) AS avg_sal
+FROM Employees
+HAVING AVG(salary) > 50000;
+
+@ half | A group function in WHERE (error expected)
+SELECT dept_id FROM Employees
+WHERE AVG(salary) > 60000
+GROUP BY dept_id;
+
+@ half | WHERE, GROUP BY, HAVING and ORDER BY together
+SELECT dept_id, COUNT(*) AS cnt,
+       AVG(salary) AS avg_sal
+FROM Employees
+WHERE salary > 40000
+GROUP BY dept_id
+HAVING COUNT(*) >= 2
+ORDER BY avg_sal DESC;
+
+### Restriction on grouped queries
+> Every column in the SELECT list must appear in GROUP BY or inside a group function (ONLY_FULL_GROUP_BY).
+@ full | A non-grouped column in the SELECT list (error expected)
+SELECT dept_id, emp_name, COUNT(*) FROM Employees GROUP BY dept_id;
+
+@ full | The corrected query using GROUP_CONCAT
+SELECT dept_id, COUNT(*) AS cnt,
+       GROUP_CONCAT(emp_name ORDER BY emp_name SEPARATOR ', ') AS names
+FROM Employees GROUP BY dept_id;
+
+## T7
+@ hidden | create Projects and Emp_Projects (shown in the database description)
+CREATE TABLE Projects (project_id INT PRIMARY KEY, project_name VARCHAR(50) NOT NULL, dept_id INT, budget DECIMAL(12,2), start_date DATE, FOREIGN KEY (dept_id) REFERENCES Departments(dept_id));
+CREATE TABLE Emp_Projects (emp_id INT, project_id INT, role VARCHAR(30), hours INT, PRIMARY KEY (emp_id, project_id), FOREIGN KEY (emp_id) REFERENCES Employees(emp_id), FOREIGN KEY (project_id) REFERENCES Projects(project_id));
+
+### Preparing the data
+@ half | A department with no employees (for outer joins)
+INSERT INTO Departments
+VALUES (70, 'Research', 'Hyderabad');
+SELECT * FROM Departments;
+
+@ half | Salary_Grades: no common column with Employees
+CREATE TABLE Salary_Grades (
+    grade      CHAR(1) PRIMARY KEY,
+    min_salary DECIMAL(10,2) NOT NULL,
+    max_salary DECIMAL(10,2) NOT NULL);
+INSERT INTO Salary_Grades VALUES
+('A', 30000, 44999.99), ('B', 45000, 59999.99),
+('C', 60000, 74999.99), ('D', 75000, 99999.99);
+
+@ full | Projects and the Emp_Projects bridge table (many-to-many)
+INSERT INTO Projects VALUES
+(201, 'Payroll Revamp', 40,  500000, '2025-01-15'), (202, 'Campus Portal', 10, 800000, '2024-07-01'),
+(203, 'Data Lake',      20, 1200000, '2025-03-10'), (204, 'Hiring Drive',  30, 300000, '2025-06-01'),
+(205, 'Brand Refresh',  50,  450000, '2024-11-20'), (206, 'AI Chatbot',    10, 950000, '2026-02-01');
+INSERT INTO Emp_Projects VALUES
+(101,202,'Developer',120), (101,203,'Developer',60), (102,202,'Lead',160), (103,203,'Analyst',140),
+(104,203,'Lead',180), (104,202,'Consultant',40), (105,203,'Analyst',90), (106,204,'Lead',100),
+(107,204,'Recruiter',80), (108,201,'Lead',150), (109,201,'Analyst',110), (110,205,'Lead',130);
+SELECT * FROM Projects;
+
+### Why joins are needed: the Cartesian product
+@ full | Without a join condition every row pairs with every row (rule: N tables need N - 1 conditions)
+SELECT COUNT(*) AS without_condition FROM Employees, Departments;
+SELECT COUNT(*) AS with_condition FROM Employees e, Departments d WHERE e.dept_id = d.dept_id;
+
+### Equi join, table aliases and join with row selection
+@ half | INNER JOIN using the aliases e and d
+SELECT e.emp_name, d.dept_name, d.location
+FROM Employees e
+INNER JOIN Departments d
+        ON e.dept_id = d.dept_id
+WHERE d.dept_id <= 30;
+
+@ half | Equi join in the WHERE clause (older syntax)
+SELECT p.project_name, d.dept_name
+FROM Projects p, Departments d
+WHERE p.dept_id = d.dept_id;
+
+@ half | Unqualified common column (error expected)
+SELECT emp_name, dept_id, dept_name
+FROM Employees e JOIN Departments d
+  ON e.dept_id = d.dept_id;
+
+@ half | Join with row selection: Chennai, above 50000
+SELECT e.emp_name, e.salary, d.location
+FROM Employees e JOIN Departments d
+  ON e.dept_id = d.dept_id
+WHERE d.location = 'Chennai'
+  AND e.salary > 50000;
+
+### Non-equi join
+@ half | Salary grade of each employee (BETWEEN, not =)
+SELECT e.emp_name, e.salary, g.grade
+FROM Employees e JOIN Salary_Grades g
+  ON e.salary BETWEEN g.min_salary
+                  AND g.max_salary
+WHERE e.dept_id >= 30;
+
+@ half | Non-equi join with GROUP BY
+SELECT g.grade, COUNT(*) AS employees
+FROM Employees e JOIN Salary_Grades g
+  ON e.salary BETWEEN g.min_salary
+                  AND g.max_salary
+GROUP BY g.grade ORDER BY g.grade;
+
+### Natural join and USING
+@ half | NATURAL JOIN on the common column dept_id
+SELECT emp_name, dept_name
+FROM Employees NATURAL JOIN Departments
+WHERE dept_id IN (10, 20);
+
+@ half | JOIN ... USING across three tables
+SELECT emp_name, project_name, role
+FROM Employees
+JOIN Emp_Projects USING (emp_id)
+JOIN Projects USING (project_id)
+WHERE role = 'Lead';
+
+### Outer joins
+@ half | LEFT JOIN: every employee, department if any
+SELECT e.emp_name, d.dept_name
+FROM Employees e LEFT JOIN Departments d
+  ON e.dept_id = d.dept_id
+WHERE e.emp_id >= 108;
+
+@ half | RIGHT JOIN: every department, even if empty
+SELECT d.dept_name, e.emp_name
+FROM Employees e RIGHT JOIN Departments d
+  ON e.dept_id = d.dept_id
+WHERE d.dept_id >= 40;
+
+@ half | LEFT JOIN with IS NULL: employees on no project
+SELECT e.emp_name
+FROM Employees e
+LEFT JOIN Emp_Projects ep
+  ON e.emp_id = ep.emp_id
+WHERE ep.emp_id IS NULL;
+
+@ half | FULL OUTER JOIN keyword (error expected)
+SELECT e.emp_name, d.dept_name
+FROM Employees e FULL OUTER JOIN
+  Departments d ON e.dept_id = d.dept_id;
+
+@ full | FULL OUTER JOIN emulated as LEFT JOIN UNION RIGHT JOIN
+SELECT e.emp_name, d.dept_name FROM Employees e
+  LEFT JOIN Departments d ON e.dept_id = d.dept_id WHERE e.dept_id IS NULL OR e.dept_id >= 40
+UNION
+SELECT e.emp_name, d.dept_name FROM Employees e
+  RIGHT JOIN Departments d ON e.dept_id = d.dept_id WHERE d.dept_id >= 40;
+
+### Cross join and self join
+@ half | CROSS JOIN: Chennai departments x all grades
+SELECT d.dept_name, g.grade
+FROM Departments d
+CROSS JOIN Salary_Grades g
+WHERE d.location = 'Chennai';
+
+@ half | SELF JOIN: colleagues in the same department
+SELECT a.emp_name AS emp_1,
+       b.emp_name AS emp_2, a.dept_id
+FROM Employees a JOIN Employees b
+  ON a.dept_id = b.dept_id
+ AND a.emp_id < b.emp_id;
+
+### Multi-table joins and joins with GROUP BY
+@ full | Four tables, three join conditions: employee, own department, project, project owner
+SELECT e.emp_name, d.dept_name AS own_dept, p.project_name, pd.dept_name AS project_owner
+FROM Employees e
+JOIN Departments  d  ON e.dept_id = d.dept_id
+JOIN Emp_Projects ep ON e.emp_id = ep.emp_id
+JOIN Projects     p  ON ep.project_id = p.project_id
+JOIN Departments  pd ON p.dept_id = pd.dept_id
+WHERE d.dept_id <> pd.dept_id OR p.project_id = 203;
+
+@ half | Headcount and average salary per department name
+SELECT d.dept_name, COUNT(*) AS staff,
+       ROUND(AVG(e.salary)) AS avg_sal
+FROM Employees e JOIN Departments d
+  ON e.dept_id = d.dept_id
+GROUP BY d.dept_name;
+
+@ half | People and hours on each project (LEFT JOIN + GROUP BY)
+SELECT p.project_name,
+       COUNT(ep.emp_id) AS people,
+       IFNULL(SUM(ep.hours), 0) AS hours
+FROM Projects p LEFT JOIN Emp_Projects ep
+  ON p.project_id = ep.project_id
+GROUP BY p.project_name;
+
+## T8
+### Single-row subqueries
+> The inner query runs first and returns one value, used with =, >, < and similar operators.
+@ half | Employee with the highest salary
+SELECT emp_name, salary FROM Employees
+WHERE salary =
+      (SELECT MAX(salary) FROM Employees);
+
+@ half | Employees earning above the company average
+SELECT emp_name, salary FROM Employees
+WHERE salary >
+      (SELECT AVG(salary) FROM Employees);
+
+@ half | Same department as 'Priya Nair'
+SELECT emp_name, dept_id FROM Employees
+WHERE dept_id = (SELECT dept_id
+                 FROM Employees
+                 WHERE emp_name = 'Priya Nair');
+
+@ half | Hired after 'Kiran Rao'
+SELECT emp_name, hire_date FROM Employees
+WHERE hire_date > (SELECT hire_date
+                   FROM Employees
+                   WHERE emp_name = 'Kiran Rao');
+
+@ half | Subquery inside HAVING
+SELECT dept_id, AVG(salary) AS avg_sal
+FROM Employees GROUP BY dept_id
+HAVING AVG(salary) >
+       (SELECT AVG(salary) FROM Employees);
+
+@ half | = with a subquery returning many rows (error expected)
+SELECT emp_name FROM Employees
+WHERE salary = (SELECT salary
+                FROM Employees
+                WHERE dept_id = 20);
+
+### Multi-row subqueries: IN, NOT IN, ANY, ALL
+@ half | IN: employees of Chennai departments
+SELECT emp_name, dept_id FROM Employees
+WHERE dept_id IN (SELECT dept_id
+                  FROM Departments
+                  WHERE location = 'Chennai');
+
+@ half | NOT IN: employees on no project
+SELECT emp_name FROM Employees
+WHERE emp_id NOT IN
+      (SELECT emp_id FROM Emp_Projects);
+
+@ half | > ANY: above at least one HR salary (> minimum)
+SELECT emp_name, salary FROM Employees
+WHERE salary > ANY (SELECT salary
+                    FROM Employees
+                    WHERE dept_id = 30)
+  AND dept_id <> 30;
+
+@ half | > ALL: above every DSBS salary (> maximum)
+SELECT emp_name, salary FROM Employees
+WHERE salary > ALL (SELECT salary
+                    FROM Employees
+                    WHERE dept_id = 20);
+
+### Subqueries in SELECT and FROM
+@ full | Scalar subquery in the SELECT list: difference from the company average
+SELECT emp_name, salary,
+       (SELECT ROUND(AVG(salary), 2) FROM Employees) AS company_avg,
+       salary - (SELECT ROUND(AVG(salary), 2) FROM Employees) AS difference
+FROM Employees WHERE dept_id = 30;
+
+@ half | Derived table: highest department average
+SELECT MAX(avg_sal) AS best_dept_avg
+FROM (SELECT dept_id,
+             AVG(salary) AS avg_sal
+      FROM Employees
+      GROUP BY dept_id) AS t;
+
+@ half | Nested subquery: second highest salary
+SELECT MAX(salary) AS second_highest
+FROM Employees
+WHERE salary < (SELECT MAX(salary)
+                FROM Employees);
+
+### Subqueries in INSERT, UPDATE and DELETE
+@ half | INSERT ... SELECT with a subquery
+CREATE TABLE Top_Earners (emp_id INT,
+  emp_name VARCHAR(50), salary DECIMAL(10,2));
+INSERT INTO Top_Earners
+SELECT emp_id, emp_name, salary FROM Employees
+WHERE salary > (SELECT AVG(salary)
+                FROM Employees);
+SELECT * FROM Top_Earners;
+
+@ half | UPDATE and DELETE with subqueries
+UPDATE Top_Earners SET salary = salary * 1.05
+WHERE emp_id IN (SELECT emp_id FROM Employees
+                 WHERE dept_id = 40);
+DELETE FROM Top_Earners
+WHERE emp_id NOT IN (SELECT emp_id
+                     FROM Emp_Projects);
+SELECT * FROM Top_Earners;
+
+### Window functions
+> A window function calculates over a set of rows but keeps every row in the output.
+@ full | Department average and headcount on every row (PARTITION BY)
+SELECT emp_name, dept_id, salary,
+       ROUND(AVG(salary) OVER (PARTITION BY dept_id), 2) AS dept_avg,
+       COUNT(*) OVER (PARTITION BY dept_id) AS dept_size
+FROM Employees WHERE dept_id <= 30;
+
+@ full | ROW_NUMBER, RANK and DENSE_RANK on the hiring year (ties show the difference)
+SELECT emp_name, YEAR(hire_date) AS yr,
+       ROW_NUMBER() OVER (ORDER BY YEAR(hire_date) DESC) AS row_no,
+       RANK()       OVER (ORDER BY YEAR(hire_date) DESC) AS rank_no,
+       DENSE_RANK() OVER (ORDER BY YEAR(hire_date) DESC) AS dense_no
+FROM Employees;
+
+@ full | Running total of salary in hiring order
+SELECT emp_name, hire_date, salary,
+       SUM(salary) OVER (ORDER BY hire_date) AS running_total
+FROM Employees WHERE dept_id IS NOT NULL;
+
+@ full | Previous and next hire (LAG, LEAD)
+SELECT emp_name, hire_date,
+       LAG(emp_name)  OVER (ORDER BY hire_date) AS hired_before,
+       LEAD(emp_name) OVER (ORDER BY hire_date) AS hired_after
+FROM Employees WHERE dept_id IN (10, 20);
+
+@ half | Top earner of each department
+SELECT emp_name, dept_id, salary FROM (
+  SELECT emp_name, dept_id, salary,
+         ROW_NUMBER() OVER (PARTITION BY dept_id
+                ORDER BY salary DESC) AS rn
+  FROM Employees) AS t
+WHERE rn = 1 AND dept_id IS NOT NULL;
+
+@ half | Salary quartiles (NTILE)
+SELECT emp_name, salary,
+       NTILE(4) OVER (ORDER BY salary DESC)
+         AS quartile
+FROM Employees WHERE dept_id <= 30;
+
+@ full | A window function used directly in WHERE (error expected)
+SELECT emp_name FROM Employees WHERE ROW_NUMBER() OVER (ORDER BY salary DESC) = 1;
+
+## T9
+### Correlated subqueries in WHERE
+> The inner query uses a column of the outer query, so it runs once for every outer row.
+@ half | Non-correlated: above the company average
+SELECT emp_name, dept_id, salary
+FROM Employees
+WHERE salary > (SELECT AVG(salary)
+                FROM Employees);
+
+@ half | Correlated: above their own department average
+SELECT e1.emp_name, e1.dept_id, e1.salary
+FROM Employees e1
+WHERE e1.salary > (SELECT AVG(e2.salary)
+                   FROM Employees e2
+                   WHERE e2.dept_id = e1.dept_id);
+
+@ half | Highest-paid employee of each department
+SELECT e1.emp_name, e1.dept_id, e1.salary
+FROM Employees e1
+WHERE e1.salary = (SELECT MAX(e2.salary)
+                   FROM Employees e2
+                   WHERE e2.dept_id = e1.dept_id);
+
+@ half | Most recently hired in each department
+SELECT e1.emp_name, e1.dept_id, e1.hire_date
+FROM Employees e1
+WHERE e1.hire_date = (
+      SELECT MAX(e2.hire_date)
+      FROM Employees e2
+      WHERE e2.dept_id = e1.dept_id);
+
+@ half | Nth highest salary (N = 3)
+SELECT emp_name, salary FROM Employees e1
+WHERE 2 = (SELECT COUNT(DISTINCT e2.salary)
+           FROM Employees e2
+           WHERE e2.salary > e1.salary);
+
+@ half | Top two earners of each department
+SELECT e1.emp_name, e1.dept_id, e1.salary
+FROM Employees e1
+WHERE (SELECT COUNT(*) FROM Employees e2
+       WHERE e2.dept_id = e1.dept_id
+         AND e2.salary > e1.salary) < 2
+  AND e1.dept_id <= 30
+ORDER BY e1.dept_id, e1.salary DESC;
+
+### Correlated subqueries in the SELECT list
+@ full | Projects and hours of every employee
+SELECT e.emp_name,
+       (SELECT COUNT(*) FROM Emp_Projects ep WHERE ep.emp_id = e.emp_id)          AS projects,
+       (SELECT IFNULL(SUM(hours), 0) FROM Emp_Projects ep WHERE ep.emp_id = e.emp_id) AS hours
+FROM Employees e WHERE e.emp_id <= 106 OR e.emp_id >= 111;
+
+@ full | Headcount and top earner of each department
+SELECT d.dept_name,
+       (SELECT COUNT(*) FROM Employees e WHERE e.dept_id = d.dept_id) AS headcount,
+       (SELECT e.emp_name FROM Employees e WHERE e.dept_id = d.dept_id
+         ORDER BY e.salary DESC LIMIT 1) AS top_earner
+FROM Departments d;
+
+### EXISTS and NOT EXISTS
+@ half | EXISTS: employees with at least one project
+SELECT e.emp_name FROM Employees e
+WHERE EXISTS (SELECT 1 FROM Emp_Projects ep
+              WHERE ep.emp_id = e.emp_id)
+  AND e.dept_id >= 30;
+
+@ half | NOT EXISTS: projects nobody is assigned to
+SELECT p.project_name FROM Projects p
+WHERE NOT EXISTS (
+      SELECT 1 FROM Emp_Projects ep
+      WHERE ep.project_id = p.project_id);
+
+@ half | NOT IN returns no rows when the list has a NULL
+SELECT dept_name FROM Departments
+WHERE dept_id NOT IN
+      (SELECT dept_id FROM Employees);
+
+@ half | NOT EXISTS gives the correct answer
+SELECT d.dept_name FROM Departments d
+WHERE NOT EXISTS (SELECT 1 FROM Employees e
+                  WHERE e.dept_id = d.dept_id);
+
+@ half | Working on another department's project
+SELECT DISTINCT e.emp_name, e.dept_id
+FROM Employees e
+WHERE EXISTS (
+  SELECT 1 FROM Emp_Projects ep
+  JOIN Projects p
+    ON ep.project_id = p.project_id
+  WHERE ep.emp_id = e.emp_id
+    AND p.dept_id <> e.dept_id);
+
+@ half | Departments where every employee is on a project
+SELECT d.dept_name FROM Departments d
+WHERE EXISTS (SELECT 1 FROM Employees e
+              WHERE e.dept_id = d.dept_id)
+  AND NOT EXISTS (
+      SELECT 1 FROM Employees e
+      WHERE e.dept_id = d.dept_id
+        AND NOT EXISTS (
+            SELECT 1 FROM Emp_Projects ep
+            WHERE ep.emp_id = e.emp_id));
+
+### Correlated UPDATE and DELETE
+> A copy of Employees, Emp_Copy, is changed so that the base table stays the same.
+@ full | 10% raise for everyone below their own department average
+CREATE TABLE Emp_Copy AS
+  SELECT emp_id, emp_name, dept_id, salary FROM Employees WHERE dept_id >= 30 OR dept_id IS NULL;
+UPDATE Emp_Copy c SET salary = salary * 1.10
+WHERE salary < (SELECT AVG(e.salary) FROM Employees e WHERE e.dept_id = c.dept_id);
+SELECT * FROM Emp_Copy;
+
+@ half | Fill a new column from another table
+ALTER TABLE Emp_Copy ADD COLUMN hours INT;
+UPDATE Emp_Copy c
+SET hours = (SELECT SUM(ep.hours)
+             FROM Emp_Projects ep
+             WHERE ep.emp_id = c.emp_id);
+SELECT emp_name, hours FROM Emp_Copy;
+
+@ half | Correlated DELETE: remove those on no project
+DELETE FROM Emp_Copy c
+WHERE NOT EXISTS (
+      SELECT 1 FROM Emp_Projects ep
+      WHERE ep.emp_id = c.emp_id);
+SELECT COUNT(*) AS remaining FROM Emp_Copy;
+DROP TABLE Emp_Copy;

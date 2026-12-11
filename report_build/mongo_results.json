@@ -1,0 +1,132 @@
+{
+ "collections": [
+  {
+   "cmd": "db.version()",
+   "out": "9.0.4"
+  },
+  {
+   "cmd": "db.getCollectionNames()",
+   "out": "[ 'expenses' ]"
+  },
+  {
+   "cmd": "db.expenses.countDocuments()",
+   "out": "21"
+  }
+ ],
+ "findOne": [
+  {
+   "cmd": "db.expenses.findOne({ title: \"Groceries from DMart\" })",
+   "out": "{\n  _id: ObjectId('6afab68cfa7b34ce18acf6c8'),\n  title: 'Groceries from DMart',\n  amount: 2110,\n  category: 'Food',\n  paymentMethod: 'Card',\n  date: ISODate('2026-09-22T00:00:00.000Z'),\n  notes: 'Monthly groceries',\n  tags: [],\n  createdAt: ISODate('2026-11-16T07:53:48.845Z'),\n  updatedAt: ISODate('2026-11-16T07:53:48.845Z')\n}"
+  }
+ ],
+ "insertOne": [
+  {
+   "cmd": "db.expenses.insertOne({\n  title: \"MongoDB lab manual\", amount: 450, category: \"Education\",\n  paymentMethod: \"UPI\", date: ISODate(\"2026-11-17\"),\n  notes: \"Report demo\", tags: [\"college\"],\n  createdAt: new Date(), updatedAt: new Date() })",
+   "out": "{ acknowledged: true, insertedId: ObjectId('6afc6393ecd18fada562c917') }"
+  },
+  {
+   "cmd": "db.expenses.insertMany([ {...}, {...} ])  // two more demo expenses, tag \"demo\"",
+   "out": "{\n  acknowledged: true,\n  insertedIds: {\n    '0': ObjectId('6afc6393ecd18fada562c918'),\n    '1': ObjectId('6afc6393ecd18fada562c919')\n  }\n}"
+  }
+ ],
+ "readFilter": [
+  {
+   "cmd": "db.expenses.find(\n  { category: \"Food\" },\n  { _id: 0, title: 1, amount: 1, paymentMethod: 1 }\n).sort({ amount: -1 }).limit(3)",
+   "out": "[\n  { title: 'Groceries from DMart', amount: 2110, paymentMethod: 'Card' },\n  { title: 'lunch', amount: 500, paymentMethod: 'Cash' },\n  { title: 'Swiggy dinner order', amount: 400, paymentMethod: 'UPI' }\n]"
+  }
+ ],
+ "operators": [
+  {
+   "cmd": "db.expenses.find(\n  { amount: { $gte: 1000 }, paymentMethod: { $in: [\"Card\", \"Net Banking\"] } },\n  { _id: 0, title: 1, amount: 1, paymentMethod: 1 }).sort({ amount: -1 })",
+   "out": "[\n  { title: 'New running shoes', amount: 2170, paymentMethod: 'Card' },\n  { title: 'Groceries from DMart', amount: 2110, paymentMethod: 'Card' },\n  { title: 'New running shoes', amount: 1770, paymentMethod: 'Card' },\n  { title: 'Electricity bill', amount: 1470, paymentMethod: 'Net Banking' },\n  { title: 'Electricity bill', amount: 1450, paymentMethod: 'Net Banking' }\n]"
+  },
+  {
+   "cmd": "db.expenses.find(\n  { $or: [{ title: /coffee|dinner/i }, { notes: /coffee|dinner/i }],\n    date: { $gte: ISODate(\"2026-10-01\"), $lte: ISODate(\"2026-11-30\") } },\n  { _id: 0, title: 1, date: 1 })",
+   "out": "[\n  { title: 'Swiggy dinner order', date: ISODate('2026-11-14T00:00:00.000Z') },\n  { title: 'Coffee with friends', date: ISODate('2026-10-21T00:00:00.000Z') }\n]"
+  },
+  {
+   "cmd": "db.expenses.countDocuments({ tags: \"weekend\" })",
+   "out": "3"
+  },
+  {
+   "cmd": "db.expenses.distinct(\"paymentMethod\")",
+   "out": "[ 'Card', 'Cash', 'Net Banking', 'UPI' ]"
+  }
+ ],
+ "update": [
+  {
+   "cmd": "db.expenses.updateOne(\n  { _id: ObjectId(\"6afc6393ecd18fada562c917\") },\n  { $set: { amount: 520 }, $push: { tags: \"books\" },\n    $currentDate: { updatedAt: true } })",
+   "out": "{ acknowledged: true, matchedCount: 1, modifiedCount: 1 }"
+  },
+  {
+   "cmd": "db.expenses.findOne({ _id: ObjectId(\"6afc6393ecd18fada562c917\") },\n  { _id: 0, title: 1, amount: 1, tags: 1 })",
+   "out": "{ title: 'MongoDB lab manual', amount: 520, tags: [ 'college', 'books' ] }"
+  },
+  {
+   "cmd": "db.expenses.updateMany({ tags: \"demo\" },\n  { $set: { notes: \"edited by updateMany\" } })",
+   "out": "{ acknowledged: true, matchedCount: 2, modifiedCount: 2 }"
+  }
+ ],
+ "delete": [
+  {
+   "cmd": "db.expenses.deleteOne({ _id: ObjectId(\"6afc6393ecd18fada562c917\") })",
+   "out": "{ acknowledged: true, deletedCount: 1 }"
+  },
+  {
+   "cmd": "db.expenses.deleteMany({ tags: \"demo\" })",
+   "out": "{ acknowledged: true, deletedCount: 2 }"
+  },
+  {
+   "cmd": "db.expenses.countDocuments()",
+   "out": "21"
+  }
+ ],
+ "indexes": [
+  {
+   "cmd": "db.expenses.getIndexes()",
+   "out": "[\n  { v: 2, key: { _id: 1 }, name: '_id_' },\n  { v: 2, key: { date: -1 }, name: 'date_-1', background: true },\n  {\n    v: 2,\n    key: { category: 1, date: -1 },\n    name: 'category_1_date_-1',\n    background: true\n  }\n]"
+  }
+ ],
+ "explain": [
+  {
+   "cmd": "const e = db.expenses.find({ category: \"Food\" })\n                        .sort({ date: -1 }).explain(\"executionStats\");\n({ stage: e.queryPlanner.winningPlan.inputStage.stage,\n   index: e.queryPlanner.winningPlan.inputStage.indexName,\n   keysExamined: e.executionStats.totalKeysExamined,\n   docsExamined: e.executionStats.totalDocsExamined,\n   returned: e.executionStats.nReturned })",
+   "out": "{\n  stage: 'IXSCAN',\n  index: 'category_1_date_-1',\n  keysExamined: 5,\n  docsExamined: 5,\n  returned: 5\n}"
+  }
+ ],
+ "aggCategory": [
+  {
+   "cmd": "db.expenses.aggregate([\n  { $group: { _id: \"$category\", total: { $sum: \"$amount\" }, count: { $sum: 1 } } },\n  { $sort: { total: -1 } },\n  { $project: { _id: 0, category: \"$_id\", total: 1, count: 1 } }\n])",
+   "out": "[\n  { total: 5800, count: 3, category: 'Shopping' },\n  { total: 4678, count: 5, category: 'Bills' },\n  { total: 3470, count: 5, category: 'Food' },\n  { total: 1970, count: 2, category: 'Health' },\n  { total: 1808, count: 4, category: 'Entertainment' },\n  { total: 380, count: 1, category: 'Education' },\n  { total: 170, count: 1, category: 'Transport' }\n]"
+  }
+ ],
+ "aggSummary": [
+  {
+   "cmd": "db.expenses.aggregate([\n  { $match: { date: { $gte: ISODate(\"2026-09-01\") } } },\n  { $group: { _id: null, total: { $sum: \"$amount\" }, count: { $sum: 1 },\n              average: { $avg: \"$amount\" }, largest: { $max: \"$amount\" } } },\n  { $project: { _id: 0, total: 1, count: 1, largest: 1,\n                average: { $round: [\"$average\", 2] } } }\n])",
+   "out": "[ { total: 10269, count: 11, largest: 2170, average: 933.55 } ]"
+  }
+ ],
+ "aggMonthly": [
+  {
+   "cmd": "db.expenses.aggregate([\n  { $group: { _id: { $dateToString: { format: \"%Y-%m\", date: \"$date\" } },\n              total: { $sum: \"$amount\" }, count: { $sum: 1 } } },\n  { $sort: { _id: 1 } },\n  { $project: { _id: 0, month: \"$_id\", total: 1, count: 1 } }\n])",
+   "out": "[\n  { total: 2649, count: 4, month: '2026-06' },\n  { total: 2719, count: 3, month: '2026-07' },\n  { total: 2639, count: 3, month: '2026-08' },\n  { total: 6500, count: 4, month: '2026-09' },\n  { total: 809, count: 3, month: '2026-10' },\n  { total: 2960, count: 4, month: '2026-11' }\n]"
+  }
+ ],
+ "aggUnwind": [
+  {
+   "cmd": "db.expenses.aggregate([\n  { $unwind: \"$tags\" },\n  { $group: { _id: \"$tags\", uses: { $sum: 1 }, spent: { $sum: \"$amount\" } } },\n  { $sort: { uses: -1 } }\n])",
+   "out": "[\n  { _id: 'monthly', uses: 8, spent: 6276 },\n  { _id: 'online', uses: 4, spent: 2658 },\n  { _id: 'weekend', uses: 3, spent: 1640 },\n  { _id: 'office', uses: 1, spent: 230 }\n]"
+  }
+ ],
+ "aggBucket": [
+  {
+   "cmd": "db.expenses.aggregate([\n  { $bucket: { groupBy: \"$amount\", boundaries: [0, 250, 500, 1000, 2000, 5000],\n               default: \"other\",\n               output: { expenses: { $sum: 1 }, total: { $sum: \"$amount\" } } } }\n])",
+   "out": "[\n  { _id: 0, expenses: 5, total: 1028 },\n  { _id: 250, expenses: 3, total: 1140 },\n  { _id: 500, expenses: 6, total: 4078 },\n  { _id: 1000, expenses: 5, total: 7750 },\n  { _id: 2000, expenses: 2, total: 4280 }\n]"
+  }
+ ],
+ "aggFacet": [
+  {
+   "cmd": "db.expenses.aggregate([\n  { $facet: {\n      byPayment: [ { $group: { _id: \"$paymentMethod\", total: { $sum: \"$amount\" } } },\n                   { $sort: { total: -1 } } ],\n      bigSpends: [ { $match: { amount: { $gte: 1500 } } }, { $count: \"count\" } ]\n  } }\n])",
+   "out": "[\n  {\n    byPayment: [\n      { _id: 'Card', total: 6448 },\n      { _id: 'UPI', total: 5220 },\n      { _id: 'Net Banking', total: 4318 },\n      { _id: 'Cash', total: 2290 }\n    ],\n    bigSpends: [ { count: 4 } ]\n  }\n]"
+  }
+ ]
+}

@@ -1,0 +1,1529 @@
+<!doctype html>
+<title>Unit 1 &amp; 2 SQL Tutorial Report &mdash; 21CSE562T</title>
+<style>
+@font-face { font-family: 'ui-fallback'; src: local('Segoe UI'); }
+
+:root {
+  --paper: #eef1ef;
+  --paper-raised: #ffffff;
+  --ink: #1b2422;
+  --ink-soft: #4b5854;
+  --rule: #d3dad7;
+  --accent: #2f6f6a;
+  --accent-ink: #ffffff;
+  --accent-soft: #dbe9e7;
+  --danger: #a8402f;
+  --danger-soft: #f3e2de;
+  --danger-ink: #6e2a1f;
+  --code-bg: #16211f;
+  --code-text: #d9ede7;
+  --code-rule: #2c3d39;
+  --sql-bg: #f6f4ee;
+  --sql-ink: #2a2f2c;
+  --sql-rule: #ddd6c4;
+  --shadow: 0 1px 2px rgba(20,30,28,0.06), 0 4px 14px rgba(20,30,28,0.05);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #121917;
+    --paper-raised: #19211f;
+    --ink: #e8efec;
+    --ink-soft: #a9b8b3;
+    --rule: #2a3532;
+    --accent: #74c2b8;
+    --accent-ink: #0b1817;
+    --accent-soft: #1c332f;
+    --danger: #e6987f;
+    --danger-soft: #3a241f;
+    --danger-ink: #f7d9cd;
+    --code-bg: #0d1412;
+    --code-text: #cdeee3;
+    --code-rule: #223330;
+    --sql-bg: #1c2320;
+    --sql-ink: #dfe6e1;
+    --sql-rule: #33403a;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 4px 14px rgba(0,0,0,0.25);
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper: #121917;
+  --paper-raised: #19211f;
+  --ink: #e8efec;
+  --ink-soft: #a9b8b3;
+  --rule: #2a3532;
+  --accent: #74c2b8;
+  --accent-ink: #0b1817;
+  --accent-soft: #1c332f;
+  --danger: #e6987f;
+  --danger-soft: #3a241f;
+  --danger-ink: #f7d9cd;
+  --code-bg: #0d1412;
+  --code-text: #cdeee3;
+  --code-rule: #223330;
+  --sql-bg: #1c2320;
+  --sql-ink: #dfe6e1;
+  --sql-rule: #33403a;
+  --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 4px 14px rgba(0,0,0,0.25);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Segoe UI', ui-fallback, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  line-height: 1.55;
+  font-size: 16px;
+}
+
+::selection { background: var(--accent-soft); }
+
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.wrap { max-width: 880px; margin: 0 auto; padding: 0 28px 96px; }
+
+/* ---- Cover ---- */
+.cover {
+  padding: 64px 0 40px;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 8px;
+}
+.cover .eyebrow {
+  display: inline-block;
+  font-size: 12.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 600;
+  margin-bottom: 18px;
+}
+.cover h1 {
+  font-family: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+  font-size: 40px;
+  line-height: 1.15;
+  margin: 0 0 10px;
+  text-wrap: balance;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.cover .sub {
+  font-size: 17px;
+  color: var(--ink-soft);
+  margin: 0 0 32px;
+  max-width: 60ch;
+}
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 18px 28px;
+  padding-top: 24px;
+  border-top: 1px dashed var(--rule);
+}
+.meta-grid div { display: flex; flex-direction: column; gap: 4px; }
+.meta-grid .k { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); }
+.meta-grid .v { font-size: 15px; font-variant-numeric: tabular-nums; }
+.meta-grid .fill { border-bottom: 1px solid var(--rule); min-height: 20px; color: var(--ink-soft); font-style: italic; }
+
+/* ---- Summary strip ---- */
+.summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1px;
+  background: var(--rule);
+  border: 1px solid var(--rule);
+  margin: 28px 0 40px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.summary .cell {
+  background: var(--paper-raised);
+  padding: 16px 18px;
+}
+.summary .num {
+  font-family: Georgia, serif;
+  font-size: 26px;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+.summary .lbl { font-size: 12.5px; color: var(--ink-soft); margin-top: 2px; }
+
+/* ---- Nav ---- */
+.tocnav {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  padding: 10px 0;
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 20px;
+}
+.tocnav a {
+  text-decoration: none;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 20px;
+  border: 1px solid var(--rule);
+  background: var(--paper-raised);
+}
+.tocnav a:hover { color: var(--accent); border-color: var(--accent); }
+
+/* ---- Tutorial section ---- */
+.tutorial { margin: 48px 0 8px; scroll-margin-top: 64px; }
+.tutorial-head {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--ink);
+  margin-bottom: 22px;
+}
+.tutorial-head .eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 700;
+}
+.tutorial-head h2 {
+  font-family: Georgia, serif;
+  font-size: 23px;
+  margin: 0;
+  flex: 1 1 auto;
+  min-width: 240px;
+  text-wrap: balance;
+}
+.tutorial-head .count {
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Query card ---- */
+.qcard {
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  box-shadow: var(--shadow);
+  padding: 18px 20px 20px;
+  margin-bottom: 18px;
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+.qhead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.qnum {
+  font-family: Consolas, 'Cascadia Code', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-ink);
+  background: var(--accent);
+  padding: 2px 8px;
+  border-radius: 3px;
+  letter-spacing: 0.02em;
+}
+.qhead h3 {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0;
+  flex: 1 1 auto;
+  min-width: 200px;
+}
+.badge-demo {
+  font-size: 11px;
+  color: var(--danger-ink);
+  background: var(--danger-soft);
+  border: 1px solid var(--danger);
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+pre {
+  margin: 0 0 10px;
+  padding: 12px 14px;
+  border-radius: 5px;
+  overflow-x: auto;
+  font-family: Consolas, 'Cascadia Code', 'JetBrains Mono', monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre;
+}
+pre.sql {
+  background: var(--sql-bg);
+  color: var(--sql-ink);
+  border: 1px solid var(--sql-rule);
+  border-left: 3px solid var(--accent);
+}
+pre.out-ok {
+  background: var(--code-bg);
+  color: var(--code-text);
+  border: 1px solid var(--code-rule);
+  margin-bottom: 0;
+  font-variant-numeric: tabular-nums;
+}
+pre.out-err {
+  background: var(--danger-soft);
+  color: var(--danger-ink);
+  border: 1px solid var(--danger);
+  margin-bottom: 0;
+}
+
+footer {
+  margin-top: 56px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 600px) {
+  .cover h1 { font-size: 30px; }
+  .wrap { padding: 0 16px 64px; }
+}
+
+@media print {
+  .tocnav { display: none; }
+  body { font-size: 12.5px; }
+  .qcard { box-shadow: none; }
+  a { color: inherit; text-decoration: none; }
+}
+</style>
+
+<div class="wrap">
+  <div class="cover">
+    <span class="eyebrow">Course Assessment &middot; Life Long Learning Tutorials</span>
+    <h1>SQL Tutorial Execution Report</h1>
+    <p class="sub">Units 1 &amp; 2 &mdash; SQL Fundamentals and SQL Functions. Every tutorial query (T1&ndash;T6) executed against a live MySQL/MariaDB database, with the real query text and captured result set for each.</p>
+    <div class="meta-grid">
+      <div><span class="k">Course code</span><span class="v">21CSE562T</span></div>
+      <div><span class="k">Course title</span><span class="v">SQL and NoSQL for Data Science</span></div>
+      <div><span class="k">Faculty</span><span class="v">Dr D Hemavathi</span></div>
+      <div><span class="k">Student name</span><span class="v fill">&nbsp;</span></div>
+      <div><span class="k">Register number</span><span class="v fill">&nbsp;</span></div>
+      <div><span class="k">Date</span><span class="v">14 August 2026</span></div>
+    </div>
+  </div>
+
+  <div class="summary">
+    <div class="cell"><div class="num">57</div><div class="lbl">Total queries run</div></div>
+    <div class="cell"><div class="num">6</div><div class="lbl">Tutorials (T1&ndash;T6)</div></div>
+    <div class="cell"><div class="num">2</div><div class="lbl">Units covered</div></div>
+    <div class="cell"><div class="num">2</div><div class="lbl">Constraint-violation demos</div></div>
+  </div>
+
+  <nav class="tocnav"><a href="#T1">T1</a><a href="#T2">T2</a><a href="#T3">T3</a><a href="#T4">T4</a><a href="#T5">T5</a><a href="#T6">T6</a></nav>
+
+  <p style="color:var(--ink-soft); font-size: 14.5px; max-width: 68ch;">
+    All queries run against a purpose-built <code style="font-family:Consolas,monospace; background:var(--accent-soft); padding:1px 5px; border-radius:3px;">company_hr</code> schema
+    (<em>Departments</em>, <em>Employees</em>) created for these tutorials, on a local MySQL/MariaDB server (XAMPP). Each card below shows the tutorial's sub-topic, the exact SQL executed, and the unedited output returned by the server &mdash; including two deliberate constraint violations in T3 that demonstrate NOT&nbsp;NULL and UNIQUE enforcement.
+  </p>
+
+  
+    <section class="tutorial" id="T1">
+      <div class="tutorial-head">
+        <span class="eyebrow">Unit 1 &middot; CO-1</span>
+        <h2>T1 - SQL: Basic SELECT Commands, Create Table</h2>
+        <span class="count">10 queries executed</span>
+      </div>
+      
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T1.01</span>
+        <h3>Create a scratch table to demonstrate CREATE TABLE</h3>
+        
+      </div>
+      <pre class="sql"><code>CREATE TABLE Scratch_Demo (id INT PRIMARY KEY, note VARCHAR(50));</code></pre>
+      <pre class="out-ok">(0 rows / statement executed successfully, no result set)</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T1.02</span>
+        <h3>View structure of the created table</h3>
+        
+      </div>
+      <pre class="sql"><code>DESCRIBE Scratch_Demo;</code></pre>
+      <pre class="out-ok">+-------+-------------+------+-----+---------+-------+
+| Field | Type        | Null | Key | Default | Extra |
++-------+-------------+------+-----+---------+-------+
+| id    | int(11)     | NO   | PRI | NULL    |       |
+| note  | varchar(50) | YES  |     | NULL    |       |
++-------+-------------+------+-----+---------+-------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T1.03</span>
+        <h3>Drop the scratch table (DROP TABLE)</h3>
+        
+      </div>
+      <pre class="sql"><code>DROP TABLE Scratch_Demo;</code></pre>
+      <pre class="out-ok">(0 rows / statement executed successfully, no result set)</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T1.04</span>
+        <h3>View structure of the Departments table</h3>
+        
+      </div>
+      <pre class="sql"><code>DESCRIBE Departments;</code></pre>
+      <pre class="out-ok">+-----------+-------------+------+-----+---------+-------+
+| Field     | Type        | Null | Key | Default | Extra |
++-----------+-------------+------+-----+---------+-------+
+| dept_id   | int(11)     | NO   | PRI | NULL    |       |
+| dept_name | varchar(50) | NO   | UNI | NULL    |       |
+| location  | varchar(50) | YES  |     | Chennai |       |
++-----------+-------------+------+-----+---------+-------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T1.05</span>
+        <h3>View structure of the Employees table</h3>
+        
+      </div>
+      <pre class="sql"><code>DESCRIBE Employees;</code></pre>
+      <pre class="out-ok">+------------+---------------+------+-----+---------+-------+
+| Field      | Type          | Null | Key | Default | Extra |
++------------+---------------+------+-----+---------+-------+
+| emp_id     | int(11)       | NO   | PRI | NULL    |       |
+| emp_name   | varchar(50)   | NO   |     | NULL    |       |
+| gender     | char(1)       | YES  |     | NULL    |       |
+| dob        | date          | YES  |     | NULL    |       |
+| hire_date  | date          | NO   |     | NULL    |       |
+| salary     | decimal(10,2) | YES  |     | NULL    |       |
+| commission | decimal(10,2) | YES  |     | NULL    |       |
+| email      | varchar(100)  | YES  | UNI | NULL    |       |
+| dept_id    | int(11)       | YES  | MUL | NULL    |       |
++------------+---------------+------+-----+---------+-------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T1.06</span>
+        <h3>SELECT all columns from Departments</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT * FROM Departments;</code></pre>
+      <pre class="out-ok">+---------+-----------+-----------+
+| dept_id | dept_name | location  |
++---------+-----------+-----------+
+|      10 | Computing | Chennai   |
+|      20 | DSBS      | Chennai   |
+|      30 | HR        | Bengaluru |
+|      40 | Finance   | Mumbai    |
+|      50 | Marketing | Delhi     |
++---------+-----------+-----------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T1.07</span>
+        <h3>SELECT all columns from Employees</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT * FROM Employees;</code></pre>
+      <pre class="out-ok">+--------+---------------+--------+------------+------------+----------+------------+------------------------+---------+
+| emp_id | emp_name      | gender | dob        | hire_date  | salary   | commission | email                  | dept_id |
++--------+---------------+--------+------------+------------+----------+------------+------------------------+---------+
+|    101 | arun kumar    | M      | 1998-05-14 | 2021-06-01 | 55000.00 |       NULL | arun.kumar@corp.com    |      10 |
+|    102 | Divya Sharma  | F      | 1997-11-23 | 2020-03-15 | 62000.00 |    3500.00 | divya.sharma@corp.com  |      10 |
+|    103 | ROHAN VERMA   | M      | 1999-01-09 | 2022-08-19 | 48000.00 |       NULL | rohan.verma@corp.com   |      20 |
+|    104 | Priya Nair    | F      | 1996-07-30 | 2019-01-10 | 71000.00 |    5000.00 | priya.nair@corp.com    |      20 |
+|    105 | sanjay Gupta  | M      | 2000-03-17 | 2023-02-01 | 40000.00 |       NULL | sanjay.gupta@corp.com  |      20 |
+|    106 | Meena Iyer    | F      | 1995-09-05 | 2018-11-21 | 85000.00 |    7000.00 | meena.iyer@corp.com    |      30 |
+|    107 | Kiran Rao     | M      | 1998-12-01 | 2021-09-09 | 53000.00 |       NULL | kiran.rao@corp.com     |      30 |
+|    108 | Anita Desai   | F      | 1994-04-22 | 2017-05-30 | 91000.00 |    8500.00 | anita.desai@corp.com   |      40 |
+|    109 | Vikram Singh  | M      | 1999-08-08 | 2022-01-14 | 46000.00 |       NULL | vikram.singh@corp.com  |      40 |
+|    110 | Neha Joshi    | F      | 1997-02-27 | 2020-07-07 | 58000.00 |    2500.00 | neha.joshi@corp.com    |      50 |
+|    111 | Suresh Babu   | M      | 1996-10-19 | 2019-12-12 | 64000.00 |       NULL | suresh.babu@corp.com   |      50 |
+|    112 | Lakshmi Menon | F      | 2000-06-15 | 2023-06-20 | 39000.00 |       NULL | lakshmi.menon@corp.com |    NULL |
++--------+---------------+--------+------------+------------+----------+------------+------------------------+---------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T1.08</span>
+        <h3>SELECT specific columns (projection)</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT emp_id, emp_name, salary FROM Employees;</code></pre>
+      <pre class="out-ok">+--------+---------------+----------+
+| emp_id | emp_name      | salary   |
++--------+---------------+----------+
+|    101 | arun kumar    | 55000.00 |
+|    102 | Divya Sharma  | 62000.00 |
+|    103 | ROHAN VERMA   | 48000.00 |
+|    104 | Priya Nair    | 71000.00 |
+|    105 | sanjay Gupta  | 40000.00 |
+|    106 | Meena Iyer    | 85000.00 |
+|    107 | Kiran Rao     | 53000.00 |
+|    108 | Anita Desai   | 91000.00 |
+|    109 | Vikram Singh  | 46000.00 |
+|    110 | Neha Joshi    | 58000.00 |
+|    111 | Suresh Babu   | 64000.00 |
+|    112 | Lakshmi Menon | 39000.00 |
++--------+---------------+----------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T1.09</span>
+        <h3>SELECT with a computed / aliased column</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT emp_name, salary, salary*12 AS annual_salary FROM Employees;</code></pre>
+      <pre class="out-ok">+---------------+----------+---------------+
+| emp_name      | salary   | annual_salary |
++---------------+----------+---------------+
+| arun kumar    | 55000.00 |     660000.00 |
+| Divya Sharma  | 62000.00 |     744000.00 |
+| ROHAN VERMA   | 48000.00 |     576000.00 |
+| Priya Nair    | 71000.00 |     852000.00 |
+| sanjay Gupta  | 40000.00 |     480000.00 |
+| Meena Iyer    | 85000.00 |    1020000.00 |
+| Kiran Rao     | 53000.00 |     636000.00 |
+| Anita Desai   | 91000.00 |    1092000.00 |
+| Vikram Singh  | 46000.00 |     552000.00 |
+| Neha Joshi    | 58000.00 |     696000.00 |
+| Suresh Babu   | 64000.00 |     768000.00 |
+| Lakshmi Menon | 39000.00 |     468000.00 |
++---------------+----------+---------------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T1.10</span>
+        <h3>SELECT DISTINCT to remove duplicate department references</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT DISTINCT dept_id FROM Employees;</code></pre>
+      <pre class="out-ok">+---------+
+| dept_id |
++---------+
+|    NULL |
+|      10 |
+|      20 |
+|      30 |
+|      40 |
+|      50 |
++---------+</pre>
+    </article>
+    
+    </section>
+    
+    <section class="tutorial" id="T2">
+      <div class="tutorial-head">
+        <span class="eyebrow">Unit 1 &middot; CO-1</span>
+        <h2>T2 - Implementation of SELECT, WHERE, Date Functions</h2>
+        <span class="count">10 queries executed</span>
+      </div>
+      
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T2.01</span>
+        <h3>WHERE with a simple equality condition</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT emp_name, dept_id FROM Employees WHERE dept_id = 20;</code></pre>
+      <pre class="out-ok">+--------------+---------+
+| emp_name     | dept_id |
++--------------+---------+
+| ROHAN VERMA  |      20 |
+| Priya Nair   |      20 |
+| sanjay Gupta |      20 |
++--------------+---------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T2.02</span>
+        <h3>WHERE with comparison operator (&gt;)</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT emp_name, salary FROM Employees WHERE salary &gt; 60000;</code></pre>
+      <pre class="out-ok">+--------------+----------+
+| emp_name     | salary   |
++--------------+----------+
+| Divya Sharma | 62000.00 |
+| Priya Nair   | 71000.00 |
+| Meena Iyer   | 85000.00 |
+| Anita Desai  | 91000.00 |
+| Suresh Babu  | 64000.00 |
++--------------+----------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T2.03</span>
+        <h3>WHERE with AND (compound condition)</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT emp_name, salary, dept_id FROM Employees WHERE dept_id = 10 AND salary &gt; 55000;</code></pre>
+      <pre class="out-ok">+--------------+----------+---------+
+| emp_name     | salary   | dept_id |
++--------------+----------+---------+
+| Divya Sharma | 62000.00 |      10 |
++--------------+----------+---------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T2.04</span>
+        <h3>WHERE with OR (compound condition)</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT emp_name, dept_id FROM Employees WHERE dept_id = 30 OR dept_id = 40;</code></pre>
+      <pre class="out-ok">+--------------+---------+
+| emp_name     | dept_id |
++--------------+---------+
+| Meena Iyer   |      30 |
+| Kiran Rao    |      30 |
+| Anita Desai  |      40 |
+| Vikram Singh |      40 |
++--------------+---------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T2.05</span>
+        <h3>WHERE with NOT</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT emp_name, dept_id FROM Employees WHERE NOT dept_id = 20;</code></pre>
+      <pre class="out-ok">+--------------+---------+
+| emp_name     | dept_id |
++--------------+---------+
+| arun kumar   |      10 |
+| Divya Sharma |      10 |
+| Meena Iyer   |      30 |
+| Kiran Rao    |      30 |
+| Anita Desai  |      40 |
+| Vikram Singh |      40 |
+| Neha Joshi   |      50 |
+| Suresh Babu  |      50 |
++--------------+---------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T2.06</span>
+        <h3>Restrict rows returned using LIMIT</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT emp_name, salary FROM Employees ORDER BY salary DESC LIMIT 3;</code></pre>
+      <pre class="out-ok">+-------------+----------+
+| emp_name    | salary   |
++-------------+----------+
+| Anita Desai | 91000.00 |
+| Meena Iyer  | 85000.00 |
+| Priya Nair  | 71000.00 |
++-------------+----------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T2.07</span>
+        <h3>Current date and current timestamp</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT CURDATE() AS today, NOW() AS now_timestamp;</code></pre>
+      <pre class="out-ok">+------------+---------------------+
+| today      | now_timestamp       |
++------------+---------------------+
+| 2026-08-14 | 2026-08-14 11:04:17 |
++------------+---------------------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T2.08</span>
+        <h3>Extract YEAR and MONTH from a date column</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT emp_name, hire_date, YEAR(hire_date) AS hire_year, MONTH(hire_date) AS hire_month FROM Employees;</code></pre>
+      <pre class="out-ok">+---------------+------------+-----------+------------+
+| emp_name      | hire_date  | hire_year | hire_month |
++---------------+------------+-----------+------------+
+| arun kumar    | 2021-06-01 |      2021 |          6 |
+| Divya Sharma  | 2020-03-15 |      2020 |          3 |
+| ROHAN VERMA   | 2022-08-19 |      2022 |          8 |
+| Priya Nair    | 2019-01-10 |      2019 |          1 |
+| sanjay Gupta  | 2023-02-01 |      2023 |          2 |
+| Meena Iyer    | 2018-11-21 |      2018 |         11 |
+| Kiran Rao     | 2021-09-09 |      2021 |          9 |
+| Anita Desai   | 2017-05-30 |      2017 |          5 |
+| Vikram Singh  | 2022-01-14 |      2022 |          1 |
+| Neha Joshi    | 2020-07-07 |      2020 |          7 |
+| Suresh Babu   | 2019-12-12 |      2019 |         12 |
+| Lakshmi Menon | 2023-06-20 |      2023 |          6 |
++---------------+------------+-----------+------------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T2.09</span>
+        <h3>DATEDIFF - days since hiring</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT emp_name, hire_date, DATEDIFF(CURDATE(), hire_date) AS days_employed FROM Employees;</code></pre>
+      <pre class="out-ok">+---------------+------------+---------------+
+| emp_name      | hire_date  | days_employed |
++---------------+------------+---------------+
+| arun kumar    | 2021-06-01 |          1900 |
+| Divya Sharma  | 2020-03-15 |          2343 |
+| ROHAN VERMA   | 2022-08-19 |          1456 |
+| Priya Nair    | 2019-01-10 |          2773 |
+| sanjay Gupta  | 2023-02-01 |          1290 |
+| Meena Iyer    | 2018-11-21 |          2823 |
+| Kiran Rao     | 2021-09-09 |          1800 |
+| Anita Desai   | 2017-05-30 |          3363 |
+| Vikram Singh  | 2022-01-14 |          1673 |
+| Neha Joshi    | 2020-07-07 |          2229 |
+| Suresh Babu   | 2019-12-12 |          2437 |
+| Lakshmi Menon | 2023-06-20 |          1151 |
++---------------+------------+---------------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T2.10</span>
+        <h3>Format a date using DATE_FORMAT</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT emp_name, DATE_FORMAT(hire_date, '%d-%M-%Y') AS formatted_hire_date FROM Employees;</code></pre>
+      <pre class="out-ok">+---------------+---------------------+
+| emp_name      | formatted_hire_date |
++---------------+---------------------+
+| arun kumar    | 01-June-2021        |
+| Divya Sharma  | 15-March-2020       |
+| ROHAN VERMA   | 19-August-2022      |
+| Priya Nair    | 10-January-2019     |
+| sanjay Gupta  | 01-February-2023    |
+| Meena Iyer    | 21-November-2018    |
+| Kiran Rao     | 09-September-2021   |
+| Anita Desai   | 30-May-2017         |
+| Vikram Singh  | 14-January-2022     |
+| Neha Joshi    | 07-July-2020        |
+| Suresh Babu   | 12-December-2019    |
+| Lakshmi Menon | 20-June-2023        |
++---------------+---------------------+</pre>
+    </article>
+    
+    </section>
+    
+    <section class="tutorial" id="T3">
+      <div class="tutorial-head">
+        <span class="eyebrow">Unit 1 &middot; CO-1</span>
+        <h2>T3 - Constraints; LIKE, BETWEEN, LIMIT, Comparison Operators; Wildcard Filters</h2>
+        <span class="count">10 queries executed</span>
+      </div>
+      
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T3.01</span>
+        <h3>Show constraints already defined on Employees (NOT NULL, PK, FK, UNIQUE, CHECK, DEFAULT)</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT COLUMN_NAME, IS_NULLABLE, COLUMN_KEY, COLUMN_DEFAULT FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA='company_hr' AND TABLE_NAME='Employees';</code></pre>
+      <pre class="out-ok">+-------------+-------------+------------+----------------+
+| COLUMN_NAME | IS_NULLABLE | COLUMN_KEY | COLUMN_DEFAULT |
++-------------+-------------+------------+----------------+
+| emp_id      | NO          | PRI        | NULL           |
+| emp_name    | NO          |            | NULL           |
+| gender      | YES         |            | NULL           |
+| dob         | YES         |            | NULL           |
+| hire_date   | NO          |            | NULL           |
+| salary      | YES         |            | NULL           |
+| commission  | YES         |            | NULL           |
+| email       | YES         | UNI        | NULL           |
+| dept_id     | YES         | MUL        | NULL           |
++-------------+-------------+------------+----------------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T3.02</span>
+        <h3>Demonstrate NOT NULL constraint violation (expected error)</h3>
+        <span class="badge-demo">constraint demo &mdash; expected error</span>
+      </div>
+      <pre class="sql"><code>INSERT INTO Employees (emp_id, emp_name, gender, dob, hire_date, salary, dept_id) VALUES (201, NULL, 'M', '2000-01-01', '2024-01-01', 30000, 10);</code></pre>
+      <pre class="out-err">ERROR 1048 (23000) at line 1: Column 'emp_name' cannot be null</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T3.03</span>
+        <h3>Demonstrate UNIQUE constraint violation on email (expected error)</h3>
+        <span class="badge-demo">constraint demo &mdash; expected error</span>
+      </div>
+      <pre class="sql"><code>INSERT INTO Employees (emp_id, emp_name, gender, dob, hire_date, salary, email, dept_id) VALUES (202, 'Test User', 'M', '2000-01-01', '2024-01-01', 30000, 'arun.kumar@corp.com', 10);</code></pre>
+      <pre class="out-err">ERROR 1062 (23000) at line 1: Duplicate entry 'arun.kumar@corp.com' for key 'email'</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T3.04</span>
+        <h3>DEFAULT constraint in action - location defaults to Chennai</h3>
+        
+      </div>
+      <pre class="sql"><code>INSERT INTO Departments (dept_id, dept_name) VALUES (60, 'Support'); SELECT * FROM Departments WHERE dept_id = 60;</code></pre>
+      <pre class="out-ok">+---------+-----------+----------+
+| dept_id | dept_name | location |
++---------+-----------+----------+
+|      60 | Support   | Chennai  |
++---------+-----------+----------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T3.05</span>
+        <h3>LIKE with % wildcard - names starting with 'A'</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT emp_name FROM Employees WHERE emp_name LIKE 'A%';</code></pre>
+      <pre class="out-ok">+-------------+
+| emp_name    |
++-------------+
+| arun kumar  |
+| Anita Desai |
++-------------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T3.06</span>
+        <h3>LIKE with % wildcard - emails ending in corp.com</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT emp_name, email FROM Employees WHERE email LIKE '%corp.com';</code></pre>
+      <pre class="out-ok">+---------------+------------------------+
+| emp_name      | email                  |
++---------------+------------------------+
+| arun kumar    | arun.kumar@corp.com    |
+| Divya Sharma  | divya.sharma@corp.com  |
+| ROHAN VERMA   | rohan.verma@corp.com   |
+| Priya Nair    | priya.nair@corp.com    |
+| sanjay Gupta  | sanjay.gupta@corp.com  |
+| Meena Iyer    | meena.iyer@corp.com    |
+| Kiran Rao     | kiran.rao@corp.com     |
+| Anita Desai   | anita.desai@corp.com   |
+| Vikram Singh  | vikram.singh@corp.com  |
+| Neha Joshi    | neha.joshi@corp.com    |
+| Suresh Babu   | suresh.babu@corp.com   |
+| Lakshmi Menon | lakshmi.menon@corp.com |
++---------------+------------------------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T3.07</span>
+        <h3>LIKE with _ wildcard - 4-letter names starting with 'Neh'</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT emp_name FROM Employees WHERE emp_name LIKE 'Neh_';</code></pre>
+      <pre class="out-ok">(0 rows / statement executed successfully, no result set)</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T3.08</span>
+        <h3>BETWEEN operator - salary range filter</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT emp_name, salary FROM Employees WHERE salary BETWEEN 45000 AND 65000;</code></pre>
+      <pre class="out-ok">+--------------+----------+
+| emp_name     | salary   |
++--------------+----------+
+| arun kumar   | 55000.00 |
+| Divya Sharma | 62000.00 |
+| ROHAN VERMA  | 48000.00 |
+| Kiran Rao    | 53000.00 |
+| Vikram Singh | 46000.00 |
+| Neha Joshi   | 58000.00 |
+| Suresh Babu  | 64000.00 |
++--------------+----------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T3.09</span>
+        <h3>IN operator - comparison against a list</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT emp_name, dept_id FROM Employees WHERE dept_id IN (10, 30, 50);</code></pre>
+      <pre class="out-ok">+--------------+---------+
+| emp_name     | dept_id |
++--------------+---------+
+| arun kumar   |      10 |
+| Divya Sharma |      10 |
+| Meena Iyer   |      30 |
+| Kiran Rao    |      30 |
+| Neha Joshi   |      50 |
+| Suresh Babu  |      50 |
++--------------+---------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T3.10</span>
+        <h3>LIMIT with OFFSET - pagination</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT emp_name, salary FROM Employees ORDER BY emp_id LIMIT 3 OFFSET 3;</code></pre>
+      <pre class="out-ok">+--------------+----------+
+| emp_name     | salary   |
++--------------+----------+
+| Priya Nair   | 71000.00 |
+| sanjay Gupta | 40000.00 |
+| Meena Iyer   | 85000.00 |
++--------------+----------+</pre>
+    </article>
+    
+    </section>
+    
+    <section class="tutorial" id="T4">
+      <div class="tutorial-head">
+        <span class="eyebrow">Unit 2 &middot; CO-2</span>
+        <h2>T4 - Usage of Single Row Functions</h2>
+        <span class="count">9 queries executed</span>
+      </div>
+      
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T4.01</span>
+        <h3>Operator precedence example (multiplication before addition)</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT emp_name, salary, commission, salary + commission * 12 AS total_approx FROM Employees;</code></pre>
+      <pre class="out-ok">+---------------+----------+------------+--------------+
+| emp_name      | salary   | commission | total_approx |
++---------------+----------+------------+--------------+
+| arun kumar    | 55000.00 |       NULL |         NULL |
+| Divya Sharma  | 62000.00 |    3500.00 |    104000.00 |
+| ROHAN VERMA   | 48000.00 |       NULL |         NULL |
+| Priya Nair    | 71000.00 |    5000.00 |    131000.00 |
+| sanjay Gupta  | 40000.00 |       NULL |         NULL |
+| Meena Iyer    | 85000.00 |    7000.00 |    169000.00 |
+| Kiran Rao     | 53000.00 |       NULL |         NULL |
+| Anita Desai   | 91000.00 |    8500.00 |    193000.00 |
+| Vikram Singh  | 46000.00 |       NULL |         NULL |
+| Neha Joshi    | 58000.00 |    2500.00 |     88000.00 |
+| Suresh Babu   | 64000.00 |       NULL |         NULL |
+| Lakshmi Menon | 39000.00 |       NULL |         NULL |
++---------------+----------+------------+--------------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T4.02</span>
+        <h3>ROUND - round salary to nearest thousand</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT emp_name, salary, ROUND(salary, -3) AS rounded_salary FROM Employees;</code></pre>
+      <pre class="out-ok">+---------------+----------+----------------+
+| emp_name      | salary   | rounded_salary |
++---------------+----------+----------------+
+| arun kumar    | 55000.00 |          55000 |
+| Divya Sharma  | 62000.00 |          62000 |
+| ROHAN VERMA   | 48000.00 |          48000 |
+| Priya Nair    | 71000.00 |          71000 |
+| sanjay Gupta  | 40000.00 |          40000 |
+| Meena Iyer    | 85000.00 |          85000 |
+| Kiran Rao     | 53000.00 |          53000 |
+| Anita Desai   | 91000.00 |          91000 |
+| Vikram Singh  | 46000.00 |          46000 |
+| Neha Joshi    | 58000.00 |          58000 |
+| Suresh Babu   | 64000.00 |          64000 |
+| Lakshmi Menon | 39000.00 |          39000 |
++---------------+----------+----------------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T4.03</span>
+        <h3>TRUNCATE - truncate salary to hundreds</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT emp_name, salary, TRUNCATE(salary, -2) AS truncated_salary FROM Employees;</code></pre>
+      <pre class="out-ok">+---------------+----------+------------------+
+| emp_name      | salary   | truncated_salary |
++---------------+----------+------------------+
+| arun kumar    | 55000.00 |            55000 |
+| Divya Sharma  | 62000.00 |            62000 |
+| ROHAN VERMA   | 48000.00 |            48000 |
+| Priya Nair    | 71000.00 |            71000 |
+| sanjay Gupta  | 40000.00 |            40000 |
+| Meena Iyer    | 85000.00 |            85000 |
+| Kiran Rao     | 53000.00 |            53000 |
+| Anita Desai   | 91000.00 |            91000 |
+| Vikram Singh  | 46000.00 |            46000 |
+| Neha Joshi    | 58000.00 |            58000 |
+| Suresh Babu   | 64000.00 |            64000 |
+| Lakshmi Menon | 39000.00 |            39000 |
++---------------+----------+------------------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T4.04</span>
+        <h3>FLOOR and CEIL on a computed value</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT emp_name, salary/7 AS raw_val, FLOOR(salary/7) AS floor_val, CEIL(salary/7) AS ceil_val FROM Employees;</code></pre>
+      <pre class="out-ok">+---------------+--------------+-----------+----------+
+| emp_name      | raw_val      | floor_val | ceil_val |
++---------------+--------------+-----------+----------+
+| arun kumar    |  7857.142857 |      7857 |     7858 |
+| Divya Sharma  |  8857.142857 |      8857 |     8858 |
+| ROHAN VERMA   |  6857.142857 |      6857 |     6858 |
+| Priya Nair    | 10142.857143 |     10142 |    10143 |
+| sanjay Gupta  |  5714.285714 |      5714 |     5715 |
+| Meena Iyer    | 12142.857143 |     12142 |    12143 |
+| Kiran Rao     |  7571.428571 |      7571 |     7572 |
+| Anita Desai   | 13000.000000 |     13000 |    13000 |
+| Vikram Singh  |  6571.428571 |      6571 |     6572 |
+| Neha Joshi    |  8285.714286 |      8285 |     8286 |
+| Suresh Babu   |  9142.857143 |      9142 |     9143 |
+| Lakshmi Menon |  5571.428571 |      5571 |     5572 |
++---------------+--------------+-----------+----------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T4.05</span>
+        <h3>UPPER and LOWER on employee names</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT emp_name, UPPER(emp_name) AS upper_name, LOWER(emp_name) AS lower_name FROM Employees;</code></pre>
+      <pre class="out-ok">+---------------+---------------+---------------+
+| emp_name      | upper_name    | lower_name    |
++---------------+---------------+---------------+
+| arun kumar    | ARUN KUMAR    | arun kumar    |
+| Divya Sharma  | DIVYA SHARMA  | divya sharma  |
+| ROHAN VERMA   | ROHAN VERMA   | rohan verma   |
+| Priya Nair    | PRIYA NAIR    | priya nair    |
+| sanjay Gupta  | SANJAY GUPTA  | sanjay gupta  |
+| Meena Iyer    | MEENA IYER    | meena iyer    |
+| Kiran Rao     | KIRAN RAO     | kiran rao     |
+| Anita Desai   | ANITA DESAI   | anita desai   |
+| Vikram Singh  | VIKRAM SINGH  | vikram singh  |
+| Neha Joshi    | NEHA JOSHI    | neha joshi    |
+| Suresh Babu   | SURESH BABU   | suresh babu   |
+| Lakshmi Menon | LAKSHMI MENON | lakshmi menon |
++---------------+---------------+---------------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T4.06</span>
+        <h3>INSTR - locate position of '@' in email</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT emp_name, email, INSTR(email, '@') AS at_position FROM Employees;</code></pre>
+      <pre class="out-ok">+---------------+------------------------+-------------+
+| emp_name      | email                  | at_position |
++---------------+------------------------+-------------+
+| arun kumar    | arun.kumar@corp.com    |          11 |
+| Divya Sharma  | divya.sharma@corp.com  |          13 |
+| ROHAN VERMA   | rohan.verma@corp.com   |          12 |
+| Priya Nair    | priya.nair@corp.com    |          11 |
+| sanjay Gupta  | sanjay.gupta@corp.com  |          13 |
+| Meena Iyer    | meena.iyer@corp.com    |          11 |
+| Kiran Rao     | kiran.rao@corp.com     |          10 |
+| Anita Desai   | anita.desai@corp.com   |          12 |
+| Vikram Singh  | vikram.singh@corp.com  |          13 |
+| Neha Joshi    | neha.joshi@corp.com    |          11 |
+| Suresh Babu   | suresh.babu@corp.com   |          12 |
+| Lakshmi Menon | lakshmi.menon@corp.com |          14 |
++---------------+------------------------+-------------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T4.07</span>
+        <h3>SUBSTR - extract username portion of email</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT email, SUBSTR(email, 1, INSTR(email, '@')-1) AS username FROM Employees;</code></pre>
+      <pre class="out-ok">+------------------------+---------------+
+| email                  | username      |
++------------------------+---------------+
+| anita.desai@corp.com   | anita.desai   |
+| arun.kumar@corp.com    | arun.kumar    |
+| divya.sharma@corp.com  | divya.sharma  |
+| kiran.rao@corp.com     | kiran.rao     |
+| lakshmi.menon@corp.com | lakshmi.menon |
+| meena.iyer@corp.com    | meena.iyer    |
+| neha.joshi@corp.com    | neha.joshi    |
+| priya.nair@corp.com    | priya.nair    |
+| rohan.verma@corp.com   | rohan.verma   |
+| sanjay.gupta@corp.com  | sanjay.gupta  |
+| suresh.babu@corp.com   | suresh.babu   |
+| vikram.singh@corp.com  | vikram.singh  |
++------------------------+---------------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T4.08</span>
+        <h3>LTRIM and RTRIM demonstration</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT CONCAT('[', LTRIM('   left padded'), ']') AS ltrim_demo, CONCAT('[', RTRIM('right padded   '), ']') AS rtrim_demo;</code></pre>
+      <pre class="out-ok">+---------------+----------------+
+| ltrim_demo    | rtrim_demo     |
++---------------+----------------+
+| [left padded] | [right padded] |
++---------------+----------------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T4.09</span>
+        <h3>CONCAT - build a formatted label</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT CONCAT(emp_name, ' (Dept ', dept_id, ')') AS employee_label FROM Employees;</code></pre>
+      <pre class="out-ok">+------------------------+
+| employee_label         |
++------------------------+
+| arun kumar (Dept 10)   |
+| Divya Sharma (Dept 10) |
+| ROHAN VERMA (Dept 20)  |
+| Priya Nair (Dept 20)   |
+| sanjay Gupta (Dept 20) |
+| Meena Iyer (Dept 30)   |
+| Kiran Rao (Dept 30)    |
+| Anita Desai (Dept 40)  |
+| Vikram Singh (Dept 40) |
+| Neha Joshi (Dept 50)   |
+| Suresh Babu (Dept 50)  |
+| NULL                   |
++------------------------+</pre>
+    </article>
+    
+    </section>
+    
+    <section class="tutorial" id="T5">
+      <div class="tutorial-head">
+        <span class="eyebrow">Unit 2 &middot; CO-2</span>
+        <h2>T5 - Date Functions and Conditional Statements</h2>
+        <span class="count">9 queries executed</span>
+      </div>
+      
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T5.01</span>
+        <h3>DATE_ADD - probation end date (90 days after hire)</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT emp_name, hire_date, DATE_ADD(hire_date, INTERVAL 90 DAY) AS probation_end FROM Employees;</code></pre>
+      <pre class="out-ok">+---------------+------------+---------------+
+| emp_name      | hire_date  | probation_end |
++---------------+------------+---------------+
+| arun kumar    | 2021-06-01 | 2021-08-30    |
+| Divya Sharma  | 2020-03-15 | 2020-06-13    |
+| ROHAN VERMA   | 2022-08-19 | 2022-11-17    |
+| Priya Nair    | 2019-01-10 | 2019-04-10    |
+| sanjay Gupta  | 2023-02-01 | 2023-05-02    |
+| Meena Iyer    | 2018-11-21 | 2019-02-19    |
+| Kiran Rao     | 2021-09-09 | 2021-12-08    |
+| Anita Desai   | 2017-05-30 | 2017-08-28    |
+| Vikram Singh  | 2022-01-14 | 2022-04-14    |
+| Neha Joshi    | 2020-07-07 | 2020-10-05    |
+| Suresh Babu   | 2019-12-12 | 2020-03-11    |
+| Lakshmi Menon | 2023-06-20 | 2023-09-18    |
++---------------+------------+---------------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T5.02</span>
+        <h3>DATE_SUB - date 1 year before hire date</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT emp_name, hire_date, DATE_SUB(hire_date, INTERVAL 1 YEAR) AS one_year_prior FROM Employees;</code></pre>
+      <pre class="out-ok">+---------------+------------+----------------+
+| emp_name      | hire_date  | one_year_prior |
++---------------+------------+----------------+
+| arun kumar    | 2021-06-01 | 2020-06-01     |
+| Divya Sharma  | 2020-03-15 | 2019-03-15     |
+| ROHAN VERMA   | 2022-08-19 | 2021-08-19     |
+| Priya Nair    | 2019-01-10 | 2018-01-10     |
+| sanjay Gupta  | 2023-02-01 | 2022-02-01     |
+| Meena Iyer    | 2018-11-21 | 2017-11-21     |
+| Kiran Rao     | 2021-09-09 | 2020-09-09     |
+| Anita Desai   | 2017-05-30 | 2016-05-30     |
+| Vikram Singh  | 2022-01-14 | 2021-01-14     |
+| Neha Joshi    | 2020-07-07 | 2019-07-07     |
+| Suresh Babu   | 2019-12-12 | 2018-12-12     |
+| Lakshmi Menon | 2023-06-20 | 2022-06-20     |
++---------------+------------+----------------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T5.03</span>
+        <h3>MONTHNAME and DAYNAME of hire date</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT emp_name, hire_date, MONTHNAME(hire_date) AS hire_month_name, DAYNAME(hire_date) AS hire_day_name FROM Employees;</code></pre>
+      <pre class="out-ok">+---------------+------------+-----------------+---------------+
+| emp_name      | hire_date  | hire_month_name | hire_day_name |
++---------------+------------+-----------------+---------------+
+| arun kumar    | 2021-06-01 | June            | Tuesday       |
+| Divya Sharma  | 2020-03-15 | March           | Sunday        |
+| ROHAN VERMA   | 2022-08-19 | August          | Friday        |
+| Priya Nair    | 2019-01-10 | January         | Thursday      |
+| sanjay Gupta  | 2023-02-01 | February        | Wednesday     |
+| Meena Iyer    | 2018-11-21 | November        | Wednesday     |
+| Kiran Rao     | 2021-09-09 | September       | Thursday      |
+| Anita Desai   | 2017-05-30 | May             | Tuesday       |
+| Vikram Singh  | 2022-01-14 | January         | Friday        |
+| Neha Joshi    | 2020-07-07 | July            | Tuesday       |
+| Suresh Babu   | 2019-12-12 | December        | Thursday      |
+| Lakshmi Menon | 2023-06-20 | June            | Tuesday       |
++---------------+------------+-----------------+---------------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T5.04</span>
+        <h3>BIN - binary representation of dept_id</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT DISTINCT dept_id, BIN(dept_id) AS dept_id_binary FROM Departments;</code></pre>
+      <pre class="out-ok">+---------+----------------+
+| dept_id | dept_id_binary |
++---------+----------------+
+|      10 | 1010           |
+|      20 | 10100          |
+|      40 | 101000         |
+|      30 | 11110          |
+|      50 | 110010         |
+|      60 | 111100         |
++---------+----------------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T5.05</span>
+        <h3>CAST - convert salary to signed integer / string</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT emp_name, salary, CAST(salary AS SIGNED) AS salary_int, CAST(hire_date AS CHAR) AS hire_date_str FROM Employees;</code></pre>
+      <pre class="out-ok">+---------------+----------+------------+---------------+
+| emp_name      | salary   | salary_int | hire_date_str |
++---------------+----------+------------+---------------+
+| arun kumar    | 55000.00 |      55000 | 2021-06-01    |
+| Divya Sharma  | 62000.00 |      62000 | 2020-03-15    |
+| ROHAN VERMA   | 48000.00 |      48000 | 2022-08-19    |
+| Priya Nair    | 71000.00 |      71000 | 2019-01-10    |
+| sanjay Gupta  | 40000.00 |      40000 | 2023-02-01    |
+| Meena Iyer    | 85000.00 |      85000 | 2018-11-21    |
+| Kiran Rao     | 53000.00 |      53000 | 2021-09-09    |
+| Anita Desai   | 91000.00 |      91000 | 2017-05-30    |
+| Vikram Singh  | 46000.00 |      46000 | 2022-01-14    |
+| Neha Joshi    | 58000.00 |      58000 | 2020-07-07    |
+| Suresh Babu   | 64000.00 |      64000 | 2019-12-12    |
+| Lakshmi Menon | 39000.00 |      39000 | 2023-06-20    |
++---------------+----------+------------+---------------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T5.06</span>
+        <h3>COALESCE - first non-null value (commission fallback to 0)</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT emp_name, commission, COALESCE(commission, 0) AS commission_or_zero FROM Employees;</code></pre>
+      <pre class="out-ok">+---------------+------------+--------------------+
+| emp_name      | commission | commission_or_zero |
++---------------+------------+--------------------+
+| arun kumar    |       NULL |               0.00 |
+| Divya Sharma  |    3500.00 |            3500.00 |
+| ROHAN VERMA   |       NULL |               0.00 |
+| Priya Nair    |    5000.00 |            5000.00 |
+| sanjay Gupta  |       NULL |               0.00 |
+| Meena Iyer    |    7000.00 |            7000.00 |
+| Kiran Rao     |       NULL |               0.00 |
+| Anita Desai   |    8500.00 |            8500.00 |
+| Vikram Singh  |       NULL |               0.00 |
+| Neha Joshi    |    2500.00 |            2500.00 |
+| Suresh Babu   |       NULL |               0.00 |
+| Lakshmi Menon |       NULL |               0.00 |
++---------------+------------+--------------------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T5.07</span>
+        <h3>IFNULL - conditional replacement for NULL commission</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT emp_name, commission, IFNULL(commission, 'No Commission') AS commission_status FROM Employees;</code></pre>
+      <pre class="out-ok">+---------------+------------+-------------------+
+| emp_name      | commission | commission_status |
++---------------+------------+-------------------+
+| arun kumar    |       NULL | No Commission     |
+| Divya Sharma  |    3500.00 | 3500.00           |
+| ROHAN VERMA   |       NULL | No Commission     |
+| Priya Nair    |    5000.00 | 5000.00           |
+| sanjay Gupta  |       NULL | No Commission     |
+| Meena Iyer    |    7000.00 | 7000.00           |
+| Kiran Rao     |       NULL | No Commission     |
+| Anita Desai   |    8500.00 | 8500.00           |
+| Vikram Singh  |       NULL | No Commission     |
+| Neha Joshi    |    2500.00 | 2500.00           |
+| Suresh Babu   |       NULL | No Commission     |
+| Lakshmi Menon |       NULL | No Commission     |
++---------------+------------+-------------------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T5.08</span>
+        <h3>ORDER BY ascending and descending</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT emp_name, salary FROM Employees ORDER BY salary DESC;</code></pre>
+      <pre class="out-ok">+---------------+----------+
+| emp_name      | salary   |
++---------------+----------+
+| Anita Desai   | 91000.00 |
+| Meena Iyer    | 85000.00 |
+| Priya Nair    | 71000.00 |
+| Suresh Babu   | 64000.00 |
+| Divya Sharma  | 62000.00 |
+| Neha Joshi    | 58000.00 |
+| arun kumar    | 55000.00 |
+| Kiran Rao     | 53000.00 |
+| ROHAN VERMA   | 48000.00 |
+| Vikram Singh  | 46000.00 |
+| sanjay Gupta  | 40000.00 |
+| Lakshmi Menon | 39000.00 |
++---------------+----------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T5.09</span>
+        <h3>ORDER BY multiple columns</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT dept_id, emp_name, salary FROM Employees ORDER BY dept_id ASC, salary DESC;</code></pre>
+      <pre class="out-ok">+---------+---------------+----------+
+| dept_id | emp_name      | salary   |
++---------+---------------+----------+
+|    NULL | Lakshmi Menon | 39000.00 |
+|      10 | Divya Sharma  | 62000.00 |
+|      10 | arun kumar    | 55000.00 |
+|      20 | Priya Nair    | 71000.00 |
+|      20 | ROHAN VERMA   | 48000.00 |
+|      20 | sanjay Gupta  | 40000.00 |
+|      30 | Meena Iyer    | 85000.00 |
+|      30 | Kiran Rao     | 53000.00 |
+|      40 | Anita Desai   | 91000.00 |
+|      40 | Vikram Singh  | 46000.00 |
+|      50 | Suresh Babu   | 64000.00 |
+|      50 | Neha Joshi    | 58000.00 |
++---------+---------------+----------+</pre>
+    </article>
+    
+    </section>
+    
+    <section class="tutorial" id="T6">
+      <div class="tutorial-head">
+        <span class="eyebrow">Unit 2 &middot; CO-2</span>
+        <h2>T6 - GROUP BY with and without HAVING Clause</h2>
+        <span class="count">9 queries executed</span>
+      </div>
+      
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T6.01</span>
+        <h3>COUNT - number of employees</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT COUNT(*) AS total_employees FROM Employees;</code></pre>
+      <pre class="out-ok">+-----------------+
+| total_employees |
++-----------------+
+|              12 |
++-----------------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T6.02</span>
+        <h3>AVG, MAX, MIN, SUM on salary</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT AVG(salary) AS avg_salary, MAX(salary) AS max_salary, MIN(salary) AS min_salary, SUM(salary) AS total_salary FROM Employees;</code></pre>
+      <pre class="out-ok">+--------------+------------+------------+--------------+
+| avg_salary   | max_salary | min_salary | total_salary |
++--------------+------------+------------+--------------+
+| 59333.333333 |   91000.00 |   39000.00 |    712000.00 |
++--------------+------------+------------+--------------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T6.03</span>
+        <h3>GROUP BY single column - employee count per department</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT dept_id, COUNT(*) AS emp_count FROM Employees GROUP BY dept_id;</code></pre>
+      <pre class="out-ok">+---------+-----------+
+| dept_id | emp_count |
++---------+-----------+
+|    NULL |         1 |
+|      10 |         2 |
+|      20 |         3 |
+|      30 |         2 |
+|      40 |         2 |
+|      50 |         2 |
++---------+-----------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T6.04</span>
+        <h3>GROUP BY with AVG per department</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT dept_id, AVG(salary) AS avg_salary FROM Employees GROUP BY dept_id;</code></pre>
+      <pre class="out-ok">+---------+--------------+
+| dept_id | avg_salary   |
++---------+--------------+
+|    NULL | 39000.000000 |
+|      10 | 58500.000000 |
+|      20 | 53000.000000 |
+|      30 | 69000.000000 |
+|      40 | 68500.000000 |
+|      50 | 61000.000000 |
++---------+--------------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T6.05</span>
+        <h3>GROUP BY multiple columns</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT dept_id, gender, COUNT(*) AS cnt FROM Employees GROUP BY dept_id, gender;</code></pre>
+      <pre class="out-ok">+---------+--------+-----+
+| dept_id | gender | cnt |
++---------+--------+-----+
+|    NULL | F      |   1 |
+|      10 | F      |   1 |
+|      10 | M      |   1 |
+|      20 | F      |   1 |
+|      20 | M      |   2 |
+|      30 | F      |   1 |
+|      30 | M      |   1 |
+|      40 | F      |   1 |
+|      40 | M      |   1 |
+|      50 | F      |   1 |
+|      50 | M      |   1 |
++---------+--------+-----+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T6.06</span>
+        <h3>NULL handling in GROUP BY (employees with no department)</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT dept_id, COUNT(*) AS emp_count FROM Employees GROUP BY dept_id;</code></pre>
+      <pre class="out-ok">+---------+-----------+
+| dept_id | emp_count |
++---------+-----------+
+|    NULL |         1 |
+|      10 |         2 |
+|      20 |         3 |
+|      30 |         2 |
+|      40 |         2 |
+|      50 |         2 |
++---------+-----------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T6.07</span>
+        <h3>GROUP BY with HAVING - departments with more than 1 employee</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT dept_id, COUNT(*) AS emp_count FROM Employees GROUP BY dept_id HAVING COUNT(*) &gt; 1;</code></pre>
+      <pre class="out-ok">+---------+-----------+
+| dept_id | emp_count |
++---------+-----------+
+|      10 |         2 |
+|      20 |         3 |
+|      30 |         2 |
+|      40 |         2 |
+|      50 |         2 |
++---------+-----------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T6.08</span>
+        <h3>GROUP BY with HAVING on aggregate condition (avg salary &gt; 55000)</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT dept_id, AVG(salary) AS avg_salary FROM Employees GROUP BY dept_id HAVING AVG(salary) &gt; 55000;</code></pre>
+      <pre class="out-ok">+---------+--------------+
+| dept_id | avg_salary   |
++---------+--------------+
+|      10 | 58500.000000 |
+|      30 | 69000.000000 |
+|      40 | 68500.000000 |
+|      50 | 61000.000000 |
++---------+--------------+</pre>
+    </article>
+    
+    <article class="qcard">
+      <div class="qhead">
+        <span class="qnum">T6.09</span>
+        <h3>WHERE + GROUP BY + HAVING + ORDER BY together</h3>
+        
+      </div>
+      <pre class="sql"><code>SELECT dept_id, COUNT(*) AS emp_count, AVG(salary) AS avg_salary FROM Employees WHERE salary &gt; 35000 GROUP BY dept_id HAVING COUNT(*) &gt;= 2 ORDER BY avg_salary DESC;</code></pre>
+      <pre class="out-ok">+---------+-----------+--------------+
+| dept_id | emp_count | avg_salary   |
++---------+-----------+--------------+
+|      30 |         2 | 69000.000000 |
+|      40 |         2 | 68500.000000 |
+|      50 |         2 | 61000.000000 |
+|      10 |         2 | 58500.000000 |
+|      20 |         3 | 53000.000000 |
++---------+-----------+--------------+</pre>
+    </article>
+    
+    </section>
+    
+
+  <footer>
+    <span>21CSE562T &middot; SQL and NoSQL for Data Science &middot; M.Tech Data Science</span>
+    <span>Unit 1 (CO-1) &amp; Unit 2 (CO-2) &middot; Tutorials T1&ndash;T6</span>
+  </footer>
+</div>
